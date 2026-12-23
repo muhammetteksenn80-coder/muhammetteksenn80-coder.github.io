@@ -1,5 +1,5 @@
 /* 9. sınıf 4. ünite: Enerji */
-import { Alev, Arrow, Build, CAM, CANLI, COL, Cizgi, G, Kap, MAT, RENK, Sim, TAU, THREE, V3, Yol, atolye, calm, clamp, damp, hale, karli, kural, lerp, num, olcu, penguinGeo, rng, sahil, smooth, telGeo, view } from './motor.js?v=2ff46cd8';
+import { Alev, Arrow, Build, CAM, CANLI, COL, Cizgi, G, Kap, MAT, RENK, Sim, TAU, THREE, V3, Yol, atolye, calm, clamp, damp, hale, karli, kural, lerp, num, olcu, penguinGeo, rng, sahil, smooth, telGeo, view } from './motor.js?v=d804754f';
 
 /* ===== Enerji ünitesinin ortak parçaları ===== */
 /* Termometre: set(0–1) sütun yüksekliği */

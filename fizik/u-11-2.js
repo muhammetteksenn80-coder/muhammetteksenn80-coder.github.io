@@ -1,5 +1,5 @@
 /* 11. sınıf 2. ünite: Elektrik ve Manyetizma */
-import { Akis, Ampul, Arrow, Build, CAM, COL, Cizgi, G, Gosterge, Igneler, MAT, Prop, RAD, RENK, Sim, TAU, THREE, Trail, V3, Yol, acikEl, atolye, bobinGeo, boruGeo, calm, carGeo, cayir, clamp, damp, earthGeo, fbm, hale, harf, hash2, igneGeo, kablo, karanlik, kavrayanEl, kural, miknatisGeo, num, okGeo, olcu, penguinGeo, pilGeo, rng, scatter, telGeo, telYolu, uzay, v_, view, yagmur } from './motor.js?v=2ff46cd8';
+import { Akis, Ampul, Arrow, Build, CAM, COL, Cizgi, G, Gosterge, Igneler, MAT, Prop, RAD, RENK, Sim, TAU, THREE, Trail, V3, Yol, acikEl, atolye, bobinGeo, boruGeo, calm, carGeo, cayir, clamp, damp, earthGeo, fbm, hale, harf, hash2, igneGeo, kablo, karanlik, kavrayanEl, kural, miknatisGeo, num, okGeo, olcu, penguinGeo, pilGeo, rng, scatter, telGeo, telYolu, uzay, v_, view, yagmur } from './motor.js?v=d804754f';
 
 /* ===== Yüklü küre: rengi ve üzerindeki işaretler yükü gösterir ===== */
 class YukKure {

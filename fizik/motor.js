@@ -1,7 +1,6 @@
 /* Üç boyutlu sahne motoru ve ortak nesneler */
-import { $, ICON, store } from './ortak.js?v=2ff46cd8';
-let THREE;
-try { THREE = await import('./lib/three.module.min.js'); } catch { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); }
+import { $, ICON, store } from './ortak.js?v=d804754f';
+import * as THREE from './lib/three.module.min.js';
 
 /* ===== Yardımcılar ===== */
 const TAU = Math.PI * 2, RAD = Math.PI / 180;

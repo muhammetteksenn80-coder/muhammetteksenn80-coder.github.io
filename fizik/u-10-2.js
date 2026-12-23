@@ -1,5 +1,5 @@
 /* 10. sınıf 2. ünite: Enerji */
-import { Ampul, Arrow, Build, COL, Cizgi, G, Gosterge, MAT, Prop, RENK, Sim, TAU, THREE, V3, Yol, atolye, boatGeo, calm, clamp, damp, gok, gunIsigi, hale, hash2, houseGeo, insanGeo, island, kablo, kural, lerp, magara, num, olcu, pilGeo, rayGeo, riderGeo, rng, robotParts, scatter, sehir, smooth, telGeo, telYolu, v_, view, yay } from './motor.js?v=2ff46cd8';
+import { Ampul, Arrow, Build, COL, Cizgi, G, Gosterge, MAT, Prop, RENK, Sim, TAU, THREE, V3, Yol, atolye, boatGeo, calm, clamp, damp, gok, gunIsigi, hale, hash2, houseGeo, insanGeo, island, kablo, kural, lerp, magara, num, olcu, pilGeo, rayGeo, riderGeo, rng, robotParts, scatter, sehir, smooth, telGeo, telYolu, v_, view, yay } from './motor.js?v=d804754f';
 
 /* ===== İş: maden vagonu ===== */
 const KUVVET = { sabit: ['Sabit', x => 1], artan: ['Artan', x => x / 10], azalan: ['Azalan', x => 1 - x / 10], basamak: ['Basamaklı', x => x < 5 ? 1 : 0.5] };

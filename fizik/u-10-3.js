@@ -1,5 +1,5 @@
 /* 10. sınıf 3. ünite: Elektrik */
-import { Akis, Alev, Ampul, Build, CAM, COL, Cizgi, G, Gosterge, MAT, RENK, SIVI, Sim, TAU, THREE, V3, Yol, atolye, bobinGeo, boruGeo, calm, carGeo, cayir, clamp, damp, hale, insanGeo, kablo, kes, kural, num, olcu, pilGeo, rng, robotParts, telGeo, telYolu, v_, view } from './motor.js?v=2ff46cd8';
+import { Akis, Alev, Ampul, Build, CAM, COL, Cizgi, G, Gosterge, MAT, RENK, SIVI, Sim, TAU, THREE, V3, Yol, atolye, bobinGeo, boruGeo, calm, carGeo, cayir, clamp, damp, hale, insanGeo, kablo, kes, kural, num, olcu, pilGeo, rng, robotParts, telGeo, telYolu, v_, view } from './motor.js?v=d804754f';
 
 /* ===== Akım ve Ohm Yasası ===== */
 class Ohm extends Sim {
