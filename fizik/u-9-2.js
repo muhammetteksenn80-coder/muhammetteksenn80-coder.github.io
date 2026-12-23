@@ -1,6 +1,6 @@
 /* 9. sınıf 2. ünite: Kuvvet ve Hareket */
-import { Arrow, Build, CAM, COL, Cizgi, G, Kisi, MAT, Prop, RENK, Sim, TAU, THREE, V3, atolye, boatGeo, bobinGeo, cicekGeo, clamp, crateGeo, damp, earthGeo, fbm, glowPoints, gok, hale, houseGeo, insanGeo, island, kural, lighthouseGeo, num, olcu, palmGeo, penguinGeo, pilGeo, rayGeo, rng, scatter, smooth, telGeo, terrain, trenGeo, uzay, vagonGeo, view } from './motor.js?v=23a231e6';
-import { $ } from './ortak.js?v=23a231e6';
+import { Arrow, Build, CAM, COL, Cizgi, G, Kisi, MAT, Prop, RENK, Sim, TAU, THREE, Tekrar, V3, Yol, atolye, boatGeo, bobinGeo, calm, carGeo, cicekGeo, clamp, crateGeo, damp, earthGeo, fbm, flipperGeo, glowPoints, gok, hale, houseGeo, insanGeo, island, kural, lighthouseGeo, num, olcu, palmGeo, penguinGeo, pilGeo, rayGeo, rng, scatter, smooth, telGeo, telYolu, terrain, trenGeo, uzay, vagonGeo, view } from './motor.js?v=3c590b24';
+import { $ } from './ortak.js?v=3c590b24';
 
 /* ===== Fiziksel nicelikler: kutu ayırma fabrikası ===== */
 const NSIM = {
@@ -160,6 +160,179 @@ class Konum extends Sim {
   values() { const D = this.dv(), n = D.length(), O = this.v.r === 'b' ? this.B : this.F, K = this.p.clone().sub(O), y = (x, z) => { const a = []; if (Math.abs(x) >= 0.5) a.push(`${num(Math.abs(x), 0)} m ${x > 0 ? 'doğu' : 'batı'}`); if (Math.abs(z) >= 0.5) a.push(`${num(Math.abs(z), 0)} m ${z < 0 ? 'kuzey' : 'güney'}`); return a.join(', ') || '0 m'; }, t = this.sure; return { L: num(this.L) + ' m', d: num(n < 0.05 ? 0 : n) + ' m', k: y(K.x, K.z), t: num(t) + ' s', s: (t > 0.1 ? num(this.L / t) : '0') + ' m/s', h: (t > 0.1 ? num(n / t) : '0') + ' m/s' }; }
 }
 
+/* ===== Sürat, hız ve ivme: kurye penguen şehirde, pilot penguen pistte ===== */
+const kesir = (a, b) => `<span class="kes" role="math" aria-label="${a} bölü ${b}"><span>${a}</span><span>${b}</span></span>`;
+/* Şehir planı: 10 m = 3 birim. Doğu +x, kuzey −z. Sokaklar 40 m ve 30 m aralıklı */
+const SKM = 0.3, SEH = ([x, n]) => V3((x - 40) * SKM, 0, (30 - n) * SKM), ISIK = 36;
+/* T: soruda çıkabilen süreler; ilki sürat, ikincisi hız için tam çıkar */
+const ROTA = {
+  duz: { ad: 'Düz cadde', p: [[0, 0], [80, 0]], T: [[8, 10, 16, 20], [8, 10, 16, 20]] }, kose: { ad: 'Köşedeki ev', p: [[0, 0], [40, 0], [40, 30]], T: [[5, 7, 10, 14, 20], [5, 10, 20]] },
+  arka: { ad: 'Arka sokak', p: [[0, 0], [40, 0], [40, 60], [0, 60]], T: [[10, 14, 20], [8, 10, 12, 15, 20]] }, tur: { ad: 'Tur at, geri dön', p: [[0, 0], [40, 0], [40, 30], [0, 30], [0, 0]], T: [[10, 14, 20], [10, 15, 20]] },
+  uzak: { ad: 'Uzak ev', p: [[0, 0], [80, 0], [80, 60]], T: [[10, 14, 20], [8, 10, 20]] }
+};
+for (const r of Object.values(ROTA)) {
+  r.b = r.p.slice(1).map((q, i) => Math.hypot(q[0] - r.p[i][0], q[1] - r.p[i][1])); r.L = r.b.reduce((a, b) => a + b, 0);
+  const e = r.p[r.p.length - 1]; r.D = Math.hypot(e[0], e[1]); r.yol = new Yol(telYolu(r.p.map(SEH), 1, 7));
+}
+/* Tam sayıysa virgülsüz yaz */
+const sade = x => num(x, Math.abs(x - Math.round(x)) < 0.05 ? 0 : 1);
+const YON = (x, n) => { if (Math.hypot(x, n) < 1) return ''; const a = Math.abs(x) < 3 ? '' : x > 0 ? 'doğu' : 'batı', b = Math.abs(n) < 3 ? '' : n > 0 ? 'kuzey' : 'güney'; return b && a ? b + a : b || a; };
+function kuryeGeo() {
+  const b = new Build(), K = '#ff4338', K2 = '#ff7a5c', D = '#22304e', o = { flat: false };
+  for (const x of [-0.85, 0.98]) b.add(G.tor(0.3, 0.13, 10, 22), '#1b2436', { x, y: 0.43, ...o }).add(G.cyl(0.2, 0.2, 0.2, 14), '#e6edf7', { x, y: 0.43, rx: Math.PI / 2 });
+  b.add(G.rbox(1.2, 0.16, 0.64, 0.07), D, { x: 0.15, y: 0.5 }).add(G.rbox(1.2, 0.62, 0.64, 0.24), K, { x: -0.72, y: 0.88, to: K2, ...o }).add(G.rbox(0.2, 1.2, 0.76, 0.09), K, { x: 0.7, y: 1.06, rz: 0.24, to: K2, ...o }).add(G.rbox(0.56, 0.16, 0.34, 0.07), K, { x: 1, y: 0.87 }).add(G.sph(0.18, 14, 10), '#fff6c8', { x: 0.8, y: 1.46, ...o }).add(G.cyl(0.05, 0.05, 1.1, 8), D, { x: 0.5, y: 1.74, rx: Math.PI / 2 }).add(G.rbox(1, 0.16, 0.58, 0.08), '#33405c', { x: -0.6, y: 1.22 });
+  b.add(G.rbox(0.9, 0.9, 0.96, 0.1), '#ffc52e', { x: -1.32, y: 1.8, to: '#ffe07a' }).add(G.box(0.92, 0.1, 0.98), '#ffffff', { x: -1.32, y: 2.06 }).add(G.cyl(0.27, 0.27, 1, 20), '#ff4338', { x: -1.32, y: 1.7, rx: Math.PI / 2 }).add(G.cyl(0.27, 0.27, 0.92, 20), '#ff4338', { x: -1.32, y: 1.7, rz: Math.PI / 2 });
+  b.put(penguinGeo('#1f9bd6'), { x: -0.48, y: 1.12, s: 0.47 }).add(new THREE.SphereGeometry(0.42, 20, 10, 0, TAU, 0, Math.PI * 0.5), K, { x: -0.52, y: 2.55, to: K2, ...o }).add(G.box(0.8, 0.04, 0.12), '#ffffff', { x: -0.52, y: 2.97 });
+  for (const s of [-1, 1]) b.put(flipperGeo(), { x: -0.32, y: 2.02, z: s * 0.4, rz: 1.18, s: 0.56 }); return b.geo();
+}
+function ucakGeo() {
+  const b = new Build(), K = '#ff4338', K2 = '#ff7a5c', Y = '#ffc52e', Y2 = '#ffe07a', D = '#33405c', o = { flat: false }, q = -Math.PI / 2;
+  b.add(G.lathe([[0.01, -3.6], [0.26, -3.5], [0.46, -2.7], [0.82, -1.1], [1.02, 0.5], [1, 1.6], [0.82, 2.3], [0.01, 2.42]], 30), K, { y: 2, rz: q, to: K2, ...o }).add(G.cyl(0.94, 1.03, 0.4, 30), '#ffffff', { x: 1.72, y: 2, rz: q, ...o }).add(G.cyl(0.62, 0.5, 0.24, 26, true), '#ffffff', { x: -2.4, y: 2, rz: q, ...o }).add(G.sph(0.3, 16, 12), Y, { x: 2.5, y: 2, sx: 1.3, ...o });
+  b.add(G.rbox(1.7, 0.18, 9.2, 0.08), Y, { x: 0.55, y: 1.42, to: Y2 }).add(G.rbox(1.6, 0.18, 9.8, 0.08), Y, { x: 0.8, y: 3.85, to: Y2 }); for (const s of [-1, 1]) { b.add(G.rbox(1.72, 0.2, 0.8, 0.08), K, { x: 0.55, y: 1.42, z: s * 4.3 }).add(G.rbox(1.62, 0.2, 0.8, 0.08), K, { x: 0.8, y: 3.85, z: s * 4.6 }); for (const x of [0.15, 1.15]) b.add(G.cyl(0.06, 0.06, 2.4, 8), D, { x: x + 0.05, y: 2.64, z: s * 3.4 }); b.add(G.cyl(0.06, 0.06, 1.1, 8), D, { x: 1.15, y: 3.35, z: s * 0.62 }); }
+  b.add(G.rbox(1.05, 0.14, 3.5, 0.06), Y, { x: -3.05, y: 2.2, to: Y2 }).add(G.rbox(1.1, 1.7, 0.17, 0.08), K, { x: -3.15, y: 3.05, to: K2, warp: (x, y, z) => [x - (y + 0.85) * 0.28, y, z] }).add(G.cyl(0.34, 0.34, 0.2, 20), '#ffffff', { x: -3.3, y: 3.1, rx: Math.PI / 2 });
+  for (const s of [-1, 1]) b.add(G.cyl(0.07, 0.07, 1.2, 8), D, { x: 1.05, y: 1.02, z: s * 0.86, rx: s * 0.32 }).add(G.tor(0.34, 0.16, 10, 22), '#1b2436', { x: 1.05, y: 0.5, z: s * 1.08, ...o }).add(G.cyl(0.22, 0.22, 0.26, 14), '#e6edf7', { x: 1.05, y: 0.5, z: s * 1.08, rx: Math.PI / 2 });
+  b.add(G.cyl(0.05, 0.05, 1.2, 6), D, { x: -3.1, y: 1, rz: -0.2 }).add(G.tor(0.16, 0.09, 8, 16), '#1b2436', { x: -3.22, y: 0.27, ...o }).add(G.sph(0.66, 20, 12), '#22304e', { x: -0.6, y: 2.82, sy: 0.3, ...o }).put(penguinGeo('#1f9bd6'), { x: -0.65, y: 2, s: 0.52 }).add(G.rbox(0.08, 0.56, 1, 0.04), '#bfe9ff', { x: 0.1, y: 3.12, rz: 0.35 }); return b.geo();
+}
+class SuratHizIvme extends Sim {
+  hal = 'hazir'; n = 0; bil = new Set();
+  get ask() { return { surat: 'Kurye penguen sipariş götürüyor. Ortalama sürati ile ortalama hızı aynı çıkar mı?', ivme: 'Pilot penguen pistte. Uçağın hızı her saniye ne kadar değişiyor?', soru: '' }[this.mode]; }
+  get start() { return this.kind === 'ucak' ? 'Uçağı sür' : 'Yola çıkar'; }
+  get tasks() { return { surat: ['Siparişi köşedeki eve götür. Sürat mi büyük çıktı, hız mı?', 'Kırmızı ışıkta beklet. Ortalama sürat neden azaldı?', 'Tur atıp dükkâna geri dön. Ortalama hız kaç oldu?'], ivme: ['Uçağı 3 m/s² ivmeyle hızlandır.', 'Uçağı yavaşlat. İvmenin işareti ne oldu?', 'Aynı hız değişimini yarı sürede yap. İvme kaç katına çıktı?'], soru: ['4 soruyu arka arkaya doğru çöz.', 'Sürati, hızı ve ivmeyi en az birer kez doğru hesapla.'] }[this.mode]; }
+  controls() {
+    const ms = v => num(v) + ' m/s';
+    if (this.mode === 'surat') return [{ id: 'r', type: 'pick', label: 'Nereye?', iki: true, options: ['duz', 'kose', 'arka', 'tur'].map(k => [k, ROTA[k].ad]), val: 'kose' }, { id: 'h', label: 'Motosikletin sürati', min: 2, max: 14, step: 1, val: 7, fmt: v => num(v, 0) + ' m/s' }, { id: 'b', type: 'switch', label: 'Kırmızı ışıkta 5 s bekle', val: false }];
+    if (this.mode === 'ivme') return [{ id: 'v0', label: 'İlk hız', min: 0, max: 40, step: 5, val: 10, fmt: v => num(v, 0) + ' m/s' }, { id: 'v1', label: 'Son hız', min: 0, max: 40, step: 5, val: 30, fmt: v => num(v, 0) + ' m/s' }, { id: 'T', label: 'Geçen süre', min: 2, max: 10, step: 1, val: 5, fmt: v => num(v, 0) + ' s' }];
+    return [{ id: 'ya', label: 'Yanıtın', min: 0, max: 16, step: 0.5, val: 1, fmt: ms, ince: true }, { id: 'yb', label: 'Yanıtın', min: -6, max: 6, step: 0.5, val: 0, fmt: v => num(v) + ' m/s²', ince: true }];
+  }
+  get rules() {
+    if (this.mode === 'surat') return kural('#ff8a00', 'Ortalama sürat', '<span data-v="s"></span>') + kural('#12a150', 'Ortalama hız', '<span data-v="z"></span>', '<p class="ince" data-v="y"></p>') + olcu(['Göstergedeki sürat', 'an'], ['Geçen süre', 't']) + '<p class="not">Sürat alınan yoldan, hız yer değiştirmeden bulunur. Sürat skaler, hız vektöreldir. Göstergedeki sayı anlık sürattir. Sokaktaki beyaz çizgiler 10 m aralıklıdır.</p>';
+    if (this.mode === 'ivme') return kural(RENK.ivme, 'İvme', 'Hızın birim zamandaki değişimidir.', '<span data-v="a"></span>', '<p class="ince" data-v="y"></p>') + olcu(['Uçağın hızı', 'an'], ['Geçen süre', 't']) + '<p class="not">İvme vektöreldir. Hızlanırken hızla aynı yönde, yavaşlarken zıt yöndedir.</p>';
+    return '<div class="kural" id="coz" hidden><h2 data-v="cb"></h2><p data-v="c1"></p><p class="ince" data-v="c2"></p></div><div class="kural" style="--c:#ffc52e"><h2>Ölçümler</h2><p data-v="m1"></p><p data-v="m2"></p><p data-v="m3"></p></div>' + olcu(['Arka arkaya doğru', 'n']);
+  }
+  /* O anki deneme: gezide ayarlardan, soruda sorunun kendisinden gelir */
+  get d() { const v = this.v; if (this.mode === 'soru') return this.soru; if (this.mode === 'ivme') return { k: 'ucak', v0: v.v0, v1: v.v1, T: v.T }; const R = ROTA[v.r]; return { k: 'rota', r: v.r, bk: v.b, T: R.L / v.h + (v.b ? 5 : 0) }; }
+  get kind() { return this.mode === 'soru' ? this.soru?.k : this.mode === 'ivme' ? 'ucak' : 'rota'; }
+  get a() { const d = this.d; return (d.v1 - d.v0) / d.T; }
+  /* t anında alınan yol ve anlık sürat */
+  yolda(t) { const d = this.d, R = ROTA[d.r], v = R.L / (d.T - (d.bk ? 5 : 0)), q = ISIK / v; if (!d.bk || t <= q) return [Math.min(R.L, v * t), v]; return t < q + 5 ? [ISIK, 0] : [Math.min(R.L, v * (t - 5)), v]; }
+  mainLabel() { return this.mode === 'soru' && this.state === 'done' ? (this.hal === 'yanit' ? 'Kontrol et' : 'Sıradaki soru') : super.mainLabel(); }
+  mainIcon() { return this.state === 'run' ? 'pause' : this.mode === 'soru' && this.hal === 'yanit' ? 'star' : 'play'; }
+  main() { if (this.mode === 'soru' && this.state === 'done') { if (this.hal === 'yanit') { this.kontrol(); this.app.live(); $('#coz')?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } else { this.yeni(); for (const e of [window, $('#panel')]) e.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } this.app.refresh(); } else super.main(); }
+  onStart() { this.t = 0; this.bit = false; this.w.parts.clear(); }
+  onSet() { if (this.mode === 'soru') return; this.state = 'idle'; this.t = 0; this.bit = false; }
+  onReset() { this.bit = false; if (this.mode === 'soru') { this.n = 0; this.bil = new Set(); this.sira = []; this.yeni(); } }
+  /* Yeni soru: üç nicelik sırayla karışır, sayılar tam çıkar */
+  yeni() {
+    const sec = L => L[Math.floor(Math.random() * L.length)], K = this.kind; if (!this.sira.length) { const L = ['surat', 'hiz', 'ivme']; for (let i = 2; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [L[i], L[k]] = [L[k], L[i]]; } if (this.soru && L[0] === this.soru.s) L.push(L.shift()); this.sira = L; }
+    const s = this.sira.shift(); let q, k = 0; do {
+      if (s === 'ivme') { const a = sec([1, 2, 2.5, 3, 4, 5, -1, -2, -2.5, -3, -4, -5]), T = sec(a % 1 ? [4, 6, 8, 10] : [4, 5, 6, 8, 10]), f = Math.abs(a * T), e = 5 * Math.floor(Math.random() * (Math.floor((45 - Math.min(f, 45)) / 5) + 1)); q = { s, k: 'ucak', T, v0: a > 0 ? e : e + f, v1: a > 0 ? e + f : e, c: a, ok: f <= 40 }; }
+      else { const r = sec(Object.keys(ROTA)), R = ROTA[r], T = sec(R.T[s === 'hiz' ? 1 : 0]), bk = T >= 10 && Math.random() < 0.4; q = { s, k: 'rota', r, T, bk, c: (s === 'surat' ? R.L : R.D) / T, ok: (r !== 'duz' && (r !== 'tur' || s === 'surat')) || Math.random() < 0.45 }; }
+      q.id = JSON.stringify([q.r, q.T, q.v0, q.v1]);
+    } while ((!q.ok || q.id === this.sonId) && ++k < 60);
+    this.sonId = q.id; this.soru = q; this.hal = 'hazir'; this.state = 'idle'; this.t = 0; this.bit = false; const u = s === 'ivme'; this.app.sync('ya', 1); this.app.sync('yb', 0); for (const [i, g] of [['ya', u], ['yb', !u]]) { const e = $('#k-' + i)?.closest('.satir'); if (e) e.hidden = g; }
+    this.yer(); if (K !== q.k) this.frame(true);
+  }
+  kontrol() {
+    const q = this.soru, y = q.s === 'ivme' ? this.v.yb : this.v.ya, es = (a, b) => Math.abs(a - b) < 0.02, R = ROTA[q.r]; this.ok = es(y, q.c); this.hal = 'sonuc';
+    if (this.ok) { this.n++; this.bil.add(q.s); this.ip = ''; this.app.say('Doğru!', true); this.w.parts.confetti(this.odak().add(V3(0, 4, 0)), 0.8); if (this.n >= 4) this.done(0); if (this.bil.size >= 3) this.done(1); return; }
+    this.n = 0; this.app.say('Yanlış. Çözüme bak');
+    this.ip = q.s === 'ivme' ? (es(y, -q.c) ? 'Sayıyı doğru buldun, işareti ters. Uçak yavaşlıyorsa ivme eksi, hızlanıyorsa artıdır.' : es(y, q.v1 / q.T) || es(y, q.v0 / q.T) ? 'Hızlardan yalnız birini süreye böldün. Önce hız değişimini bul: son hızdan ilk hızı çıkar.' : 'Önce hız değişimini bul, sonra süreye böl.')
+      : q.bk && (es(y, R.L / (q.T - 5)) || es(y, R.D / (q.T - 5))) ? 'Kırmızı ışıkta beklediği süreyi de saymalısın.' : q.s === 'surat' ? (es(y, R.D / q.T) ? 'Düz çizginin uzunluğunu süreye böldün. Sürat için gidilen yolun hepsini kullan.' : 'Gittiği sokakları topla, sonra süreye böl.') : es(y, R.L / q.T) ? 'Gidilen yolu süreye böldün. Hız için yer değiştirmeyi, yani düz çizgiyi kullan.' : 'Başlangıçtan varışa düz çizgiyi süreye böl.';
+  }
+  odak() { return this.kind === 'ucak' ? this.uc.position.clone() : this.mt.position.clone(); }
+  build() { const w = this.w; gok(w, 'gunduz', { fog: [130, 620], area: this.mode === 'ivme' ? 24 : 21, seed: 5 }); const alt = () => { const g = new THREE.Group(); w.add(g); return { g, scene: g, ambient: w.ambient, add: (...o) => { g.add(...o); return o[0]; } }; }; if (this.mode !== 'ivme') this.sehirKur(this.A = alt()); if (this.mode !== 'surat') this.pistKur(this.B = alt()); this.aD = new Arrow(w, '#12a150', { width: 0.0062 }); this.aV = new Arrow(w, RENK.hiz); this.aA = new Arrow(w, RENK.ivme); }
+  sehirKur(w) {
+    const R = rng(31), b = new Build().add(G.box(300, 0.4, 300), '#93d463', { y: -0.3 }).add(G.box(74, 0.3, 65), '#77829b', { y: -0.15, z: -4.5 }), ev = [[], [], [], [], []], ag = [[], []], cal = [], cic = [[], [], []], apt = [[], []];
+    const E = [['#fff4e0', '#f0584a', '#ff8a6b'], ['#e3f1ff', '#2f86cc', '#6fc0f2'], ['#fff0b8', '#f58a24', '#ffc06a'], ['#ffe6ee', '#7c5cc4', '#ab8fe8'], ['#eaffe2', '#249a64', '#66cf97']];
+    for (let i = -3; i < 3; i++) for (let j = -4; j < 3; j++) {
+      const x = (i + 0.5) * 12, z = (j + 0.5) * 9; b.add(G.rbox(9.7, 0.3, 6.7, 0.12), '#efe5d3', { x, y: -0.03, z }).add(G.rbox(8.5, 0.3, 5.5, 0.1), (i + j) & 1 ? '#a6e06c' : '#99d862', { x, y: 0.02, z });
+      if (Math.abs(i + 0.5) < 1 && Math.abs(j + 0.5) < 1) continue; const on = j > 0, ev1 = (dx, dz, k) => ev[k ?? Math.floor(R() * 5)].push({ x: x + dx, z: z + dz, y: 0.12, s: 1.36 });
+      if (j < -2) { for (const dx of [-2.7, 2.6]) apt[Math.floor(R() * 2)].push({ x: x + dx, z: z + 0.6, y: 0.1, s: 0.9 + R() * 0.25 }); continue; }
+      if (on) { for (let k = 0; k < 5; k++) cal.push({ x: x + (R() - 0.5) * 8, z: z - 1.6 + R() * 3, y: 0.1, s: 0.8 + R() * 0.4, ry: R() * 6 }); if (j > 1) ev1(-2.4, 1.2); continue; }
+      ev1(-2.6, 0.9, (i === -1 || i === 1) ? 0 : undefined); if (R() < 0.75) ev1(2.5, 0.9); else ag[0].push({ x: x + 2.4, z: z + 0.6, y: 0.1, s: 1.05 }); ag[1].push({ x: x - 0.1, z: z + 1.7, y: 0.1, s: 0.85 + R() * 0.2, ry: R() * 6 });
+    }
+    /* 10 metrelik çizgiler ve yaya geçitleri */
+    for (const z of [9, 0, -9]) for (let k = 0; k <= 8; k++) if (k % 4) for (const s of [-1, 1]) b.add(G.box(0.14, 0.03, 0.42), '#ffffff', { x: -12 + k * 3, y: 0.02, z: z + s * 0.82 }); for (const x of [-12, 0, 12]) for (let k = 0; k <= 6; k++) if (k % 3) for (const s of [-1, 1]) b.add(G.box(0.42, 0.03, 0.14), '#ffffff', { x: x + s * 0.82, y: 0.02, z: 9 - k * 3 });
+    for (const x of [-12, 0, 12]) for (const z of [9, 0, -9]) for (const s of [-1, 1]) for (let k = -2; k <= 2; k++) b.add(G.box(0.55, 0.03, 0.22), '#e9eef7', { x: x + s * 1.62, y: 0.015, z: z + k * 0.42 }).add(G.box(0.22, 0.03, 0.55), '#e9eef7', { x: x + k * 0.42, y: 0.015, z: z + s * 1.62 });
+    /* Dört orta ada: pizzacı, evler, göletli park, evler */
+    ev[0].push({ x: 3.3, z: -3.7, y: 0.12, s: 1.36 }); ev[1].push({ x: 8.7, z: -3.7, y: 0.12, s: 1.36 }); ev[2].push({ x: 3.5, z: 5.5, y: 0.12, s: 1.36 }); ev[4].push({ x: 8.7, z: 5.5, y: 0.12, s: 1.36 }); ag[0].push({ x: 6, z: 5, y: 0.1, s: 0.95 }, { x: 6, z: -4, y: 0.1, s: 1 }, { x: -9.7, z: -2.8, y: 0.1, s: 1 }, { x: -2.5, z: -3.4, y: 0.1, s: 1.1 }); ag[1].push({ x: -9.4, z: -5, y: 0.1, s: 0.8 }, { x: -2.6, z: 4.6, y: 0.1, s: 0.95 }, { x: 1.9, z: 6.9, y: 0.1, s: 0.55 }); for (let k = 0; k < 12; k++) cal.push({ x: 1.9 + (k % 6) * 1.7, z: k < 6 ? 2 : -6.9, y: 0.12, s: 0.42, ry: k });
+    b.add(G.rbox(4.1, 2.4, 3, 0.12), '#fff1d6', { x: -8.3, y: 1.3, z: 5.4, to: '#ffffff' }).add(G.rbox(4.4, 0.34, 3.3, 0.1), '#ff4338', { x: -8.3, y: 2.55, z: 5.4 }).add(G.box(1.7, 1.2, 0.1), '#ffd98a', { x: -9.1, y: 1.3, z: 6.94 }).add(G.box(0.9, 1.7, 0.1), '#8a5a2b', { x: -7.2, y: 1, z: 6.94 }).add(G.box(0.6, 0.6, 0.1), '#bfe9ff', { x: -7.2, y: 1.4, z: 6.97 }); for (let k = 0; k < 8; k++) b.add(G.rbox(0.51, 0.12, 1.15, 0.05), k % 2 ? '#ffffff' : '#ff4338', { x: -10.1 + k * 0.51, y: 2.14, z: 7.34, rx: 0.4 });
+    for (const [x, z, c] of [[-4.9, 6.2, '#ff8a2a'], [-3.4, 6.9, '#1f9bd6']]) b.add(G.cyl(0.06, 0.06, 1.7, 6), '#ffffff', { x, y: 0.95, z }).add(G.cone(0.95, 0.5, 10), c, { x, y: 1.95, z, to: '#ffffff' }).add(G.cyl(0.5, 0.5, 0.08, 16), '#ffffff', { x, y: 0.75, z });
+    b.put(carGeo('#1f9bd6', '#6fd0ff'), { x: 6.1, y: 0.14, z: 7, s: 0.46 }).put(carGeo('#ffb52e', '#ffd76a'), { x: 6, y: 0.14, z: -2.2, s: 0.46, ry: Math.PI });
+    [[-5.4, 7.3, 0.4, '#ff8a2a'], [-9.6, 1.9, 2, '#a45be8'], [9.9, -1.8, 1, '#2fae74'], [-1.8, -7.2, 3.4, '#ff5d6c'], [-13.9, 1.8, 0.4, '#1f7cff'], [13.8, -1.9, 2.6, '#ffc52e'], [-4.6, -10.6, 4.4, '#ff8a2a'], [5, -10.6, 5, '#1f7cff']].forEach(([x, z, r, c], i) => b.put(insanGeo({ tisort: c, sac: ['#5a3a22', '#2b2b38', '#c98a4a'][i % 3] }), { x, y: 0.15, z, ry: r, s: 0.5 }));
+    b.add(G.cyl(0.08, 0.1, 2.5, 8), '#33405c', { x: -1.55, y: 1.3, z: 7.35 }).add(G.rbox(0.62, 1.7, 0.5, 0.12), '#22304e', { x: -1.55, y: 3, z: 7.35 }); w.add(b.mesh(MAT.std({ rimPower: 0.03 })));
+    E.forEach((e, i) => ev[i].length && scatter(w, houseGeo(...e), ev[i])); ag.forEach((l, i) => scatter(w, Prop.tree(i + 3), l)); scatter(w, Prop.bush(4), cal); ['#ff6b8b', '#ffffff', '#ffcf3e'].forEach((c, i) => { for (let k = 0; k < 16; k++) cic[i].push({ x: -10 + R() * 8, z: -7.2 + R() * 5.4, y: 0.16, s: 0.9 }, { x: -11 + R() * 22, z: 10.6 + R() * 2.6, y: 0.16, s: 0.9 }); scatter(w, cicekGeo(c), cic[i].filter(p => p.z > 0 || Math.hypot((p.x + 6.2) / 2.6, (p.z + 4.8) / 1.7) > 1), MAT.std(), false); });
+    const kat = c => { const g = new Build().add(G.rbox(4.2, 7, 3.8, 0.12), c, { y: 3.5, to: '#ffffff' }).add(G.rbox(4.5, 0.36, 4.1, 0.1), '#ffffff', { y: 7.1 }); for (let y = 0; y < 4; y++) for (let x = -1; x < 2; x++) g.add(G.box(0.72, 0.9, 0.1), '#7fb0d8', { x: x * 1.25, y: 1.4 + y * 1.55, z: 1.92 }); return g.geo(); }; scatter(w, kat('#ffb08a'), apt[0]); scatter(w, kat('#a9cdf0'), apt[1]);
+    const su = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#35b9e6', roughness: 0.08, metalness: 0.1 })); su.scale.set(2.5, 1, 1.55); su.position.set(-6.2, 0.2, -4.8); su.receiveShadow = true; w.add(su); const kn = new Build(); for (let k = 0; k < 22; k++) { const a = k / 22 * TAU; kn.add(G.blob(0.24, 1, 0.2, k + 1), k % 3 ? '#cfc8bb' : '#b5ada0', { x: -6.2 + Math.cos(a) * 2.6, y: 0.2, z: -4.8 + Math.sin(a) * 1.65 }); } w.add(kn.mesh());
+    const or = new Build().add(G.sph(0.24, 14, 10), '#ffd21f', { sx: 1.35, flat: false }).add(G.sph(0.16, 12, 10), '#ffd21f', { x: 0.24, y: 0.24, flat: false }).add(G.cone(0.07, 0.16, 6), '#ff8a1e', { x: 0.43, y: 0.22, rz: -Math.PI / 2 }).geo(); [0, 1, 2].forEach(i => { const m = new THREE.Mesh(or, MAT.std()); w.add(m); m.castShadow = true; w.ambient.push(t => { const a = t * 0.25 - i * 0.42; m.position.set(-6.2 + Math.cos(a) * 1.7, 0.34, -4.8 - Math.sin(a) * 0.95); m.rotation.y = a + Math.PI / 2; m.scale.setScalar(i ? 0.72 : 1.1); }); });
+    const pz = new Build().add(G.tor(1.15, 0.2, 10, 30), '#d98b3a', { rx: Math.PI / 2, flat: false }).add(G.cyl(1.14, 1.14, 0.16, 30), '#ffd34d'); [[0, 0], [0.62, 0.1], [-0.55, 0.35], [0.1, -0.68], [-0.4, -0.5], [0.3, 0.68]].forEach(([x, z]) => pz.add(G.cyl(0.21, 0.21, 0.08, 14), '#e0442e', { x, y: 0.1, z })); [[0.3, -0.25], [-0.2, 0.75], [-0.75, -0.1]].forEach(([x, z]) => pz.add(G.sph(0.1, 8, 6), '#2fae74', { x, y: 0.1, z, sy: 0.4 })); const pm = new THREE.Mesh(pz.geo(), MAT.std({ roughness: 0.6 })); pm.castShadow = true; pm.position.set(-8.3, 3.8, 5.2); w.add(pm); w.ambient.push(t => { pm.rotation.set(0.72, 0, Math.sin(t * 1.1) * 0.1); });
+    this.lm = ['#ff3b30', '#ffc52e', '#2fe06a'].map((c, i) => { const g = [[0, 0.27], [-0.32, 0]].map(([dx, dz]) => { const m = new THREE.Mesh(G.sph(0.19, 14, 10), MAT.glow(c)); m.position.set(-1.55 + dx, 3.5 - i * 0.5, 7.35 + dz); w.add(m); return m; }), h = hale(w, c, 1.9, 0); h.position.set(-1.55, 3.5 - i * 0.5, 7.8); return { g, h, c: COL(c), k: COL(c).multiplyScalar(0.16) }; });
+    this.mt = new THREE.Group(); const mm = new THREE.Mesh(kuryeGeo(), MAT.shiny({ roughness: 0.4 })); mm.castShadow = true; mm.material.transparent = true; mm.renderOrder = 30; mm.onBeforeRender = r => { r.state.buffers.depth.setMask(true); r.clearDepth(); }; this.mt.add(mm); this.mm = mm; w.add(this.mt); this.mu = new Kisi(w, { tisort: '#ff5d6c', pant: '#2b4f8f', sac: '#7a3f1e', s: 0.62 }); this.hk = new THREE.Mesh(new Build().add(G.tor(1, 0.12, 8, 34), '#ffffff', { rx: Math.PI / 2 }).add(G.cyl(0.72, 0.72, 0.05, 30), '#ff4338').add(G.cyl(0.36, 0.36, 0.07, 24), '#ffffff').geo(), MAT.glow('#ffffff', { vertexColors: true })); w.add(this.hk);
+    this.pl = new Cizgi(w, { n: 200, width: 0.17, color: '#ffffff', dash: 1, duty: 0.55, op: 0.85, ro: 3 }); this.iz = new Cizgi(w, { n: 200, width: 0.27, color: '#ff8a00', ro: 4 });
+  }
+  pistKur(w) {
+    const L = 96, R = rng(17), ag = [[], []], cal = [], dag = new Build(); for (let i = 0; i < 22; i++) ag[i % 2].push({ x: -L / 2 + 2 + i * 4.3 + R() * 2, z: -33 - R() * 9, y: -0.1, s: 1.5 + R() * 0.7, ry: R() * 6 }); for (let i = 0; i < 9; i++) cal.push({ x: -L / 2 + 5 + i * 10.6 + R() * 4, z: 11.5 + R() * 3, y: -0.05, s: 0.9 + R() * 0.5, ry: R() * 6 });
+    this.tk = new Tekrar(w, L, k => {
+      const b = new Build().add(G.box(L + 0.1, 0.5, 120), '#93d463', { y: -0.32, z: -40 }).add(G.box(L + 0.1, 0.5, 40), '#8bce5c', { y: -0.33, z: 25 }).add(G.box(L + 0.1, 0.5, 15), '#5b6478', { y: -0.25 }).add(G.box(L + 0.1, 0.5, 6), '#6f7a92', { y: -0.27, z: -16.5 }).add(G.box(26, 0.5, 9), '#8a94aa', { x: 2, y: -0.26, z: -22 }); for (const s of [-1, 1]) b.add(G.box(L + 0.1, 0.03, 0.34), '#ffffff', { y: 0.01, z: s * 6.6 }); b.add(G.box(L + 0.1, 0.03, 0.2), '#ffd76a', { y: 0, z: -16.5 }); for (let i = 0; i < 12; i++) b.add(G.box(4.6, 0.03, 0.5), '#ffffff', { x: -L / 2 + 4 + i * 8, y: 0.01 });
+      /* Uçak evleri, kule, rüzgâr tulumu, çit */
+      [['#ff8a5a', -12], ['#5cb8e6', 1], ['#ffc93e', 14]].forEach(([c, x]) => { b.add(new THREE.CylinderGeometry(5, 5, 8, 22, 1, false, 0, Math.PI), c, { x, y: 0.1, z: -27, rz: Math.PI / 2, ry: Math.PI / 2, order: 'YXZ', to: '#ffffff' }).add(G.box(9.2, 0.6, 0.4), '#ffffff', { x, y: 0.3, z: -23 }).add(G.box(5.4, 3.2, 0.3), '#33405c', { x, y: 1.7, z: -22.95 }); for (let q = -1; q < 2; q++) b.add(G.box(0.12, 3.2, 0.34), '#ffffff', { x: x + q * 1.35, y: 1.7, z: -22.94 }); });
+      b.add(G.cyl(1.5, 2, 9, 16), '#f4f7fd', { x: 30, y: 4.4, z: -24 }).add(G.cyl(1.56, 1.6, 0.8, 16), '#ff5a5a', { x: 30, y: 6, z: -24 }).add(G.cyl(3, 2.2, 2.4, 10), '#5fa8dc', { x: 30, y: 10, z: -24, to: '#bfe9ff' }).add(G.cyl(3.3, 3.2, 0.5, 10), '#ffffff', { x: 30, y: 11.4, z: -24 }).add(G.cyl(3.2, 3, 0.5, 10), '#ffffff', { x: 30, y: 8.7, z: -24 }).add(G.cyl(0.08, 0.08, 2.4, 6), '#33405c', { x: 30, y: 12.7, z: -24 }).add(G.sph(0.25, 10, 8), '#ff3b30', { x: 30, y: 14, z: -24 });
+      b.add(G.cyl(0.1, 0.12, 4.4, 8), '#ffffff', { x: -32, y: 2.2, z: -10 }); for (let i = 0; i < 5; i++) b.add(G.cyl(0.52 - i * 0.07, 0.59 - i * 0.07, 0.8, 14, true), i % 2 ? '#ffffff' : '#ff6a2c', { x: -31.5 + i * 0.78, y: 4.1 - i * 0.1, z: -10, rz: Math.PI / 2 - 0.12 }); for (let i = 0; i < 24; i++) b.add(G.cyl(0.09, 0.09, 1.4, 6), '#ffffff', { x: -L / 2 + 2 + i * 4, y: 0.6, z: -31 }); for (const y of [0.6, 1.1]) b.add(G.box(L + 0.1, 0.09, 0.09), '#ffffff', { y, z: -31 });
+      b.put(carGeo('#ffc52e', '#ffe07a'), { x: -24, y: 0, z: -16.5, s: 0.95 }).put(insanGeo({ tisort: '#ff8a2a' }), { x: -9, y: 0, z: -19.6, ry: -1.4, s: 0.72 }).put(insanGeo({ tisort: '#1f7cff', sac: '#2b2b38' }), { x: 22, y: 0, z: -19.4, ry: -1.8, s: 0.72 }); k.add(b.mesh(MAT.std({ rimPower: 0.03, side: THREE.DoubleSide })));
+      const is = []; for (let i = 0; i < 16; i++) for (const s of [-1, 1]) is.push({ x: -L / 2 + 3 + i * 6, y: 0.16, z: s * 7.6 }); scatter(k, new Build().add(G.sph(0.2, 10, 8), '#ffe27a').geo(), is, MAT.glow('#ffffff', { vertexColors: true }), false); scatter(k, Prop.tree(5), ag[0]); scatter(k, Prop.tree(9), ag[1]); scatter(k, Prop.bush(2), cal);
+    }, 4);
+    this.uz = new THREE.Group(); w.add(this.uz); for (let i = 0; i < 13; i++) { const x = -330 + i * 55 + R() * 20; dag.add(G.sph(1, 24, 12), i % 2 ? '#6fb77f' : '#7fc78c', { x, y: -14, z: -215 - R() * 60, sx: 52 + R() * 22, sy: 34 + R() * 26, sz: 40, to: '#b9e3a6', flat: false }); } this.uz.add(dag.mesh(MAT.std({ rimPower: 0 }), false));
+    this.uc = new THREE.Group(); const um = new THREE.Mesh(ucakGeo(), MAT.shiny({ roughness: 0.32 })); um.castShadow = true; this.uc.add(um); const pv = this.pv = new THREE.Group(); pv.position.set(2.72, 2, 0); const pb = new Build(); for (const s of [-1, 1]) pb.add(G.rbox(0.09, 1.5, 0.3, 0.04), '#33405c', { y: s * 0.86 }).add(G.rbox(0.1, 0.3, 0.32, 0.04), '#ffc52e', { y: s * 1.5 }); pv.add(new THREE.Mesh(pb.geo(), MAT.std())); this.ds = new THREE.Mesh(new THREE.CircleGeometry(1.66, 36).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#dfeaff', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); pv.add(this.ds); this.uc.add(pv); w.add(this.uc);
+    const by = new Build().add(G.cyl(0.07, 0.07, 2.7, 8), '#ffffff', { y: 1.35 }).add(G.sph(0.13, 8, 6), '#ffc52e', { y: 2.75 }).add(G.box(1.1, 0.66, 0.07), RENK.hiz, { x: 0.58, y: 2.3 }).geo(); this.by = Array.from({ length: 11 }, () => { const m = new THREE.Mesh(by, MAT.std()); m.castShadow = true; m.visible = false; w.add(m); return m; });
+  }
+  /* Soru değişince ilgili sahneyi öne al */
+  yer() { const u = this.kind === 'ucak'; if (this.A) this.A.g.visible = !u; if (this.B) this.B.g.visible = u; for (const k of ['aD', 'aV', 'aA']) this[k]?.off(); this.w.hideAll(''); this.w.parts.clear(); }
+  update(dt) {
+    const d = this.d; this.t = Math.min(d.T, this.t + dt); if (this.t < d.T - 1e-6) return; this.t = d.T; this.hal = 'yanit'; this.finish(); if (this.mode === 'surat') { if (d.r === 'kose') this.done(0); if (d.bk) this.done(1); if (d.r === 'tur') this.done(2); }
+    if (this.mode === 'ivme') { const f = d.v1 - d.v0, o = this.once; if (Math.abs(this.a - 3) < 0.01) this.done(0); if (f < 0) this.done(1); if (o && f && o[0] === f && Math.abs(o[1] - 2 * d.T) < 0.01) this.done(2); this.once = [f, d.T]; }
+  }
+  frame(snap) {
+    const g = view.w < 640; if (this.kind === 'ucak') { const x = this.cx || 0; return this.w.frame({ x0: x - (g ? 8.4 : 13), x1: x + (g ? 9.6 : 11.5), y0: -1.4, y1: g ? 11 : 10.4 }, { az: 0.16, el: 0.24, snap, k: 7, base: 0.12 }); }
+    this.w.frame({ x0: g ? -14.4 : -16, x1: g ? 14.4 : 16, y0: g ? -10 : -8.8, y1: g ? 9.6 : 9.4 }, { az: 0, el: g ? 1 : 0.88, snap, k: 5 });
+  }
+  view(dt) { if (!this.d) return; if (this.kind === 'ucak') this.pistGor(dt); else this.sehirGor(dt); }
+  sehirGor(dt) {
+    const w = this.w, d = this.d, R = ROTA[d.r], Y = R.yol, [s, h] = this.yolda(this.t), run = this.state === 'run', bit = this.state === 'done', soru = this.mode === 'soru', u = Math.min(s / R.L, 0.99999) * Y.L, P = Y.at(u), ile = Y.at(Math.min(u + 0.12, Y.L - 1e-4)), geri = Y.at(Math.max(0, u - 0.12)), v = ile.clone().sub(geri), g = view.w < 640;
+    this.frame(); w.shadowAt(0, 0, 0); let a = Math.atan2(-v.z, v.x) - this.mt.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); this.mt.rotation.y += this.state === 'idle' ? a : a * (1 - Math.exp(-14 * dt)); const git = run && h > 0; this.mt.position.copy(P).setY(0.03); this.mt.scale.setScalar(g ? 1.2 : 0.9); this.mm.position.y = git ? Math.abs(Math.sin(w.t * 13)) * 0.05 : 0; this.mm.rotation.x = damp(this.mm.rotation.x, git ? clamp(-a * 0.8, -0.3, 0.3) : 0, 8, dt);
+    if (git && Math.random() < 0.3) w.parts.emit({ n: 1, at: P.clone().addScaledVector(v.normalize(), -1.2).setY(0.45), vel: [0, 0.5, 0], spread: 0.3, color: ['#ffffff', '#e6edf7'], size: 0.55, life: 0.7, grow: 1.6, alpha: 0.5 });
+    const kr = d.bk && s <= ISIK + 0.01 && !(this.t > 0 && h > 0 && s >= ISIK); this.lm.forEach((q, i) => { const on = i === (kr ? 0 : 2); q.g.forEach(m => m.material.color.copy(on ? q.c : q.k)); q.h.material.opacity = on ? 0.45 : 0; });
+    const yk = y => p => p.clone().setY(y), git1 = Y.p.filter((_, i) => Y.s[i] < u - 0.05).map(yk(0.09)); this.pl.set([{ p: Y.p.map(yk(0.07)) }]); this.iz.set(u > 0.1 ? [{ p: [...git1, P.clone().setY(0.09)] }] : []);
+    const O = SEH(R.p[0]), S = SEH(R.p[R.p.length - 1]), D = P.clone().sub(O).setY(0), n = D.length(), tur = d.r === 'tur'; this.hk.position.copy(S).setY(0.1); this.hk.scale.setScalar(0.92 + Math.sin(w.t * 4) * 0.07); const M = tur ? V3(-10.1, 0.15, 7.9) : S.clone().add(V3(1.75, 0.15, -1.75)); this.mu.g.position.copy(M); this.mu.g.rotation.y = tur ? -2.4 : -2.4; const el = bit ? 1 : 0.6; this.mu.kol[0].rotation.x = -2.5 - Math.sin(w.t * 9) * 0.35 * el; this.mu.kol[1].rotation.x = bit ? 2.5 + Math.sin(w.t * 9 + 1) * 0.35 : 0; this.mu.g.position.y += bit ? Math.abs(Math.sin(w.t * 7)) * 0.25 : 0;
+    if (bit && !this.bit) { this.bit = true; if (!soru) w.parts.confetti(S.clone().setY(1.4), 0.5); }
+    if (n > 0.9) { this.aD.set(O.clone().setY(0.6), D, n); if (n < (g ? 4 : 6)) w.hide('d'); else w.tag('d', O.clone().addScaledVector(D, tur ? 0.62 : 0.55).setY(0.6), soru ? (bit ? `<b>${num(R.D, 0)}</b> m` : '?') : `${g ? '' : 'Yer değiştirme '}<b>${num(bit ? R.D : this.yd(s, R), 0)}</b> m`, { cls: 'vek', color: '#12a150' }); } else { this.aD.off(); w.hide('d'); }
+    R.b.forEach((L, i) => { const A = SEH(R.p[i]), B = SEH(R.p[i + 1]), q = A.clone().lerp(B, 0.5), yx = Math.abs(A.z - B.z) < 0.1; w.tag('m' + i, q.add(yx ? V3(0, 0, A.z > 5 || (tur && i === 0) ? 0.95 : -0.95) : V3(A.x > 0 || !yx && A.x === 0 ? 1.05 : -1.05, 0, 0)).setY(0.1), `<b>${num(L, 0)}</b> m`, { cls: 'vek', color: '#e87400' }); });
+    w.tag('bas', V3(-8.3, 5.2, 4.6), 'Pizzacı', { cls: 'kutle' }); if (!tur) w.tag('var', M.clone().add(V3(0, 2.6, 0)), 'Müşteri', { cls: 'kutle' }); else w.hide('var'); if (git && !soru) w.tag('an', P.clone().add(V3(0, 3.2, 0)), `<b>${sade(h)}</b> m/s`, { cls: 'hedef', dy: -8 }); else if (run && !h) w.tag('an', P.clone().add(V3(0, 3.2, 0)), 'Bekliyor', { cls: 'hedef', dy: -8 }); else w.hide('an'); if (soru) w.tag('kr', P.clone().add(V3(0, 0, 1.6)), `<b>${bit ? sade(this.t) : num(this.t)}</b> s`, { cls: 'hedef', dy: 8 });
+  }
+  /* s metre yol alındığında başlangıçtan uzaklık ve o andaki yer */
+  yer2(s, R) { let k = 0; while (k < R.b.length - 1 && s > R.b[k]) s -= R.b[k++]; const a = R.p[k], b = R.p[k + 1], u = Math.min(1, s / R.b[k]); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+  yd(s, R) { return Math.hypot(...this.yer2(s, R)); }
+  pistGor(dt) {
+    const w = this.w, d = this.d, a = this.a, t = this.t, K = 0.3, h = d.v0 + a * t, x = (d.v0 * t + a * t * t / 2) * K, run = this.state === 'run', bit = this.state === 'done', soru = this.mode === 'soru', acik = !soru || this.hal === 'sonuc', g = view.w < 640; this.cx = x; if (run) w.rig.x += h * K * dt * this.app.speed; this.frame(); this.tk.at(w.rig.x); this.uz.position.x = w.rig.x * 0.93; w.shadowAt(w.rig.x, 2, 0);
+    this.uc.position.x = x; const kalk = a > 0 && h > 24 ? smooth(24, 34, h) * 0.09 : 0; this.uc.rotation.z = damp(this.uc.rotation.z, run || bit ? (a < 0 && h > 1 && run ? -0.035 : kalk) : 0, 5, dt); this.uc.position.y = run && h > 2 ? Math.abs(Math.sin(w.t * 17)) * 0.03 : 0; this.pv.rotation.x += (h > 0.5 || run ? 14 + h * 0.5 : 2.5) * dt; this.ds.material.opacity = damp(this.ds.material.opacity, h > 0.5 || run ? 0.32 : 0, 4, dt);
+    if (run && h > 3 && Math.random() < (a < 0 ? 0.7 : 0.3)) w.parts.emit({ n: 1, at: V3(x + (a < 0 ? 0.8 : -2.6), 0.25, (Math.random() - 0.5) * 2.4), vel: [h * 0.08, 0.7, 0], spread: 0.6, color: a < 0 ? ['#ffffff', '#cfd6e4'] : ['#e8f0ff', '#ffffff'], size: 1, life: 0.8, grow: 1.7, alpha: 0.5 });
+    this.by.forEach((m, k) => { const T = d.T, var_ = soru ? (k === 0 || k === T && bit) : k <= Math.min(T, t + 1e-6) && (t > 0 || !k), X = (d.v0 * k + a * k * k / 2) * K; m.visible = var_; m.position.set(X, 0, -8.6); m.rotation.y = Math.sin(w.t * 3 + k) * 0.16; if (var_ && !(soru && k)) w.tag('b' + k, V3(X + 0.2, 3.5, -8.6), `${g || soru ? '' : k + ' s: '}<b>${sade(d.v0 + a * k)}</b> m/s`, { cls: 'kutle' }); else w.hide('b' + k); });
+    if (h > 0.4) { this.aV.set(V3(x + 0.4, 5.5, 0), V3(1, 0, 0), 0.8 + h * 0.13); w.vec('v', this.aV, `hız <b>${bit ? sade(h) : num(h)}</b> m/s`, RENK.hiz); } else { this.aV.off(); w.tag('v', V3(x + 0.4, 5.5, 0), 'Duruyor', { cls: 'hedef' }); }
+    if (acik && Math.abs(a) > 0.01) { this.aA.set(V3(x + 0.4, 7.2, 0), V3(Math.sign(a), 0, 0), 0.8 + Math.abs(a) * 0.62); w.vec('a', this.aA, `ivme <b>${sade(a)}</b> m/s²`, RENK.ivme); } else { this.aA.off(); w.hide('a'); } if (soru) w.tag('kr', V3(x, -0.6, 3.4), `<b>${bit ? sade(t) : num(t)}</b> s`, { cls: 'hedef' });
+  }
+  values() {
+    const d = this.d; if (!d) return {}; const t = this.t, bas = t < 0.05, ucak = d.k === 'ucak', bit = this.state === 'done', y = this.mode === 'soru', q = $('#panel .soru');
+    if (!y) {
+      if (ucak) { const a = this.a, h = d.v0 + a * t, f = d.v1 - d.v0; return { a: `İvme = ${kesir('son hız − ilk hız', 'geçen süre')}<br>= ${kesir(`${num(d.v1, 0)} m/s − ${num(d.v0, 0)} m/s`, num(d.T, 0) + ' s')} = <b>${sade(a)} m/s²</b>`, y: !f ? 'Hız değişmiyor, ivme sıfır.' : `Hız her saniye ${sade(Math.abs(a))} m/s ${f > 0 ? 'artıyor' : 'azalıyor'}.`, an: num(h) + ' m/s', t: num(t) + ' s' }; }
+      const R = ROTA[d.r], [s, h] = this.yolda(t), D = bit ? R.D : this.yd(s, R), e = this.yer2(s, R), yo = YON(e[0], e[1]), T = (bit ? sade(t) : num(t)) + ' s', F = bit ? sade : num; return { s: bas ? `Sürat = ${kesir('alınan yol', 'geçen süre')}` : `Sürat = ${kesir(num(s, 0) + ' m', T)} = <b>${F(s / t)} m/s</b>`, z: bas ? `Hız = ${kesir('yer değiştirme', 'geçen süre')}` : `Hız = ${kesir(num(D, 0) + ' m', T)} = <b>${F(D / t)} m/s</b>`, y: bas ? 'Yönü yer değiştirmeyle aynıdır.' : yo ? `Yönü: ${yo}` : 'Başladığı yere döndü, yer değiştirme sıfır.', an: num(this.state === 'run' || this.state === 'pause' ? h : 0) + ' m/s', t: T };
+    }
+    const R = ROTA[d.r], T = num(d.T, 0) + ' s', c = $('#coz'), so = this.hal === 'sonuc' && bit, S = { surat: d.r === 'tur' ? 'Kurye mahallede tur atıp dükkâna dönecek. Ortalama sürati kaç m/s?' : 'Kurye pizzayı müşteriye götürecek. Ortalama sürati kaç m/s?', hiz: d.r === 'tur' ? 'Kurye mahallede tur atıp dükkâna dönecek. Ortalama hızı kaç m/s?' : 'Kurye pizzayı müşteriye götürecek. Ortalama hızının büyüklüğü kaç m/s?', ivme: 'Uçağın ivmesi kaç m/s²? Gittiği yön artı yöndür.' }[d.s]; if (q && q.textContent !== S) { q.textContent = S; q.classList.add('sor'); } if (c) { c.hidden = !so; c.style.setProperty('--c', this.ok ? '#12a150' : '#f0386b'); }
+    const yo = R && YON(...R.p[R.p.length - 1]), sg = R && R.b.map(b => num(b, 0) + ' m').join(' + '), n = `${Math.min(4, this.n)} / 4`, b = x => `<b>${x}</b>`, o = { n, cb: this.ok ? 'Doğru!' : `Yanlış. Doğru yanıt ${sade(d.c)} ${ucak ? 'm/s²' : 'm/s'}`, c2: this.ip || '' };
+    if (!bit) return { ...o, m1: this.state === 'idle' ? 'Önce düğmeye bas ve izle.' : 'Ölçülüyor…', m2: this.state === 'idle' ? 'Ölçümler burada yazacak.' : `Kronometre: ${b(num(t) + ' s')}`, m3: '', c1: '' };
+    if (ucak) return { ...o, m1: `İlk hız: ${b(num(d.v0, 0) + ' m/s')}`, m2: `Son hız: ${b(num(d.v1, 0) + ' m/s')}`, m3: `Kronometre: ${b(T)}`, c1: `İvme = ${kesir('son hız − ilk hız', 'geçen süre')}<br>= ${kesir(`${num(d.v1, 0)} m/s − ${num(d.v0, 0)} m/s`, T)}<br>= ${kesir(num(d.v1 - d.v0, 0) + ' m/s', T)} = ${b(sade(d.c) + ' m/s²')}` };
+    return { ...o, m1: `Gittiği sokaklar: ${b(sg)}`, m2: `Başlangıçtan varışa düz çizgi: ${b(num(R.D, 0) + ' m')}`, m3: `Kronometre: ${b(T)}${d.bk ? ' (5 s ışıkta bekledi)' : ''}`, c1: d.s === 'surat' ? `Ortalama sürat = ${kesir('alınan yol', 'geçen süre')}<br>= ${kesir(num(R.L, 0) + ' m', T)} = ${b(sade(d.c) + ' m/s')}` : `Ortalama hız = ${kesir('yer değiştirme', 'geçen süre')}<br>= ${kesir(num(R.D, 0) + ' m', T)} = ${b(sade(d.c) + ' m/s')}${yo ? '<br>Yönü: ' + yo : ''}` };
+  }
+}
+
 /* ===== Hareket türleri: oyuncaklar ===== */
 const OYUN = [['Tren', 'o'], ['Topaç', 'd'], ['Yaylı kuş', 't'], ['Asansör', 'o'], ['Rüzgâr gülü', 'd'], ['Cetvel', 't'], ['Yuvarlanan teker', 'h'], ['Salıncak', 't']];
 const TUR = { o: ['Öteleme', 'Bütün noktalar birbirine paralel ve eşit yollar çizer.'], d: ['Dönme', 'Noktalar bir eksenin çevresinde çember çizer.'], t: ['Titreşim', 'Noktalar denge konumunun iki yanında gidip gelir.'], h: ['Öteleme ve dönme', 'Merkez ilerlerken öteki noktalar onun çevresinde döner.'] };
@@ -195,6 +368,6 @@ class HareketTuru extends Sim {
 
 export const SAHNELER = {
   nicelik: { Sim: Nicelik, modes: [['temel', 'Temel mi?'], ['skaler', 'Skaler mi?']] }, vektor: { Sim: Vektor, modes: [['topla', 'Toplama'], ['bilesen', 'Bileşenler']] },
-  'temel-kuvvet': { Sim: TemelKuvvet }, konum: { Sim: Konum, fast: 3 }, 'hareket-turu': { Sim: HareketTuru }
+  'temel-kuvvet': { Sim: TemelKuvvet }, konum: { Sim: Konum, fast: 3 }, 'surat-hiz-ivme': { Sim: SuratHizIvme, fast: 3, yavas: false, modes: [['surat', 'Sürat ve hız'], ['ivme', 'İvme'], ['soru', 'Hesapla']] }, 'hareket-turu': { Sim: HareketTuru }
 };
 

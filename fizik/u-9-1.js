@@ -1,6 +1,6 @@
 /* 9. sınıf 1. ünite: Fizik Bilimi ve Kariyer Keşfi */
-import { Build, G, MAT, Prop, Sim, TAU, THREE, V3, cicekGeo, damp, fbm, gok, hale, insanGeo, island, olcu, palmGeo, rng, scatter, smooth, telGeo, terrain, view } from './motor.js?v=23a231e6';
-import { $ } from './ortak.js?v=23a231e6';
+import { Build, G, MAT, Prop, Sim, TAU, THREE, V3, cicekGeo, damp, fbm, gok, hale, insanGeo, island, olcu, palmGeo, rng, scatter, smooth, telGeo, terrain, view } from './motor.js?v=3c590b24';
+import { $ } from './ortak.js?v=3c590b24';
 
 /* ===== Fizik kampüsü: alt dallar, bilim insanları, kurumlar ===== */
 const DURAK = {

@@ -1,6 +1,6 @@
 /* Ana sayfa, ünite sayfaları ve gezinme. Üç boyutlu motor ancak bir sahne açılınca yüklenir. */
-import { $, ICON, store } from './ortak.js?v=23a231e6';
-import { UNITELER } from './veri.js?v=23a231e6';
+import { $, ICON, store } from './ortak.js?v=3c590b24';
+import { UNITELER } from './veri.js?v=3c590b24';
 
 const SAHNE = {}; let M = null;
 for (const u of UNITELER) u.sahneler.forEach((s, i) => { SAHNE[s.id] = s; s.unite = u; s.next = u.sahneler[i + 1]; });
@@ -42,7 +42,7 @@ let evY = 0, sira = 0;
 async function sahne(def) {
   const no = ++sira; $('#yok').hidden = true; $('#eylem').hidden = $('#panel').hidden = false; M?.App.close(); goster('oyun'); document.body.classList.add('oyunda'); scrollTo(0, 0);
   $('#baslik').textContent = def.ad; document.title = def.ad + ' | Fizik simülasyonları'; $('#geri').href = '#' + def.unite.id; $('#c').style.opacity = 0; $('#sahne').style.backgroundImage = `url(gorsel/${def.id}.jpg)`; $('#panel').innerHTML = ''; $('#ek').innerHTML = '';
-  try { const [m, u] = await Promise.all([import('./motor.js?v=23a231e6'), import(`./u-${def.unite.id}.js?v=23a231e6`)]); M = m; if (no !== sira) return; if (!def.Sim) Object.assign(def, u.SAHNELER[def.id]); m.App.open(def); }
+  try { const [m, u] = await Promise.all([import('./motor.js?v=3c590b24'), import(`./u-${def.unite.id}.js?v=3c590b24`)]); M = m; if (no !== sira) return; if (!def.Sim) Object.assign(def, u.SAHNELER[def.id]); m.App.open(def); }
   catch (e) { console.error(e); if (no !== sira) return; const y = $('#yok'); y.textContent = navigator.onLine === false ? 'İnternet bağlantısı yok. Bağlanınca sayfayı yenile.' : 'Sahne açılamadı. Sayfayı yenile; yine olmazsa tarayıcını güncelle ya da Chrome, Edge, Safari veya Firefox’un yeni bir sürümüyle dene.'; y.hidden = false; $('#eylem').hidden = $('#panel').hidden = true; }
 }
 function git() {

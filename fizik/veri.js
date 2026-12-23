@@ -8,6 +8,7 @@ export const UNITELER = [
     s('vektor', 'Vektörler', 'Vektörleri uç uca ekleyerek gemiyi hazineye götür.', 'Izgaralı denizde vektörlerle ilerleyen gemi', 5, ['topla', 'bilesen']),
     s('temel-kuvvet', 'Temel kuvvetler', 'Güneş Sistemi’nden çekirdeğe in, kuvvetleri tek tek kapat.', 'Güneş’in çevresinde dönen gezegenler', 2),
     s('konum', 'Konum, yol ve yer değiştirme', 'Kaşifi adada yürüt, yol ile yer değiştirmeyi karşılaştır.', 'Adada iz bırakarak yürüyen kaşif', 3),
+    s('surat-hiz-ivme', 'Sürat, hız ve ivme', 'Kuryeyi ve uçağı izle; sürati, hızı ve ivmeyi hesapla.', 'Şehirde pizza götüren kurye penguen', 8, ['surat', 'ivme', 'soru']),
     s('hareket-turu', 'Hareket türleri', 'Oyuncakları izle: öteleme mi, dönme mi, titreşim mi?', 'Dönen, giden ve titreşen oyuncaklar', 2)] },
   { id: '9-3', sinif: 9, no: 3, ad: 'Akışkanlar', kapak: 'sivi-basinci', sahneler: [
     s('basinc', 'Basınç', 'Ayakkabıyı büyüt, penguen kara saplanmadan yürüsün.', 'Karda ağırlığıyla iz bırakan penguen', 3),

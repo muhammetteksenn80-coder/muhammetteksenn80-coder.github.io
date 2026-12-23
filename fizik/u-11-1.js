@@ -1,6 +1,6 @@
 /* 11. sınıf 1. ünite: Kuvvet ve Hareket */
-import { Arrow, Build, COL, Dots, G, MAT, Prop, RAD, RENK, Sim, TAU, THREE, Trail, V3, astronautGeo, baleGeo, balloonGeo, boatGeo, cabinGeo, calm, cannonParts, canopyGeo, carGeo, chimneyGeo, clamp, containerGeo, craneGeo, crateGeo, damp, discTex, diver, domeGeo, earthGeo, fbm, flipperGeo, glowPoints, gullGeo, hash2, houseGeo, iceMesh, iglooGeo, island, landerGeo, latticeTower, lerp, lighthouseGeo, num, palmGeo, penguinGeo, riderGeo, rim, ringGeo, rng, robotParts, roverGeo, scatter, shadowMesh, shipGeo, sledGeo, smooth, stoneTower, tentGeo, terrain, towerGeo, view } from './motor.js?v=23a231e6';
-import { $ } from './ortak.js?v=23a231e6';
+import { Arrow, Build, COL, Dots, G, MAT, Prop, RAD, RENK, Sim, TAU, THREE, Trail, V3, astronautGeo, baleGeo, balloonGeo, boatGeo, cabinGeo, calm, cannonParts, canopyGeo, carGeo, chimneyGeo, clamp, containerGeo, craneGeo, crateGeo, damp, discTex, diver, domeGeo, earthGeo, fbm, flipperGeo, glowPoints, gullGeo, hash2, houseGeo, iceMesh, iglooGeo, island, landerGeo, latticeTower, lerp, lighthouseGeo, num, palmGeo, penguinGeo, riderGeo, rim, ringGeo, rng, robotParts, roverGeo, scatter, shadowMesh, shipGeo, sledGeo, smooth, stoneTower, tentGeo, terrain, towerGeo, view } from './motor.js?v=3c590b24';
+import { $ } from './ortak.js?v=3c590b24';
 
 /* ===== Kuleden serbest düşme: Dünya, Ay, Mars ===== */
 const GEZ = { dunya: { g: 9.8, ad: 'Dünya' }, ay: { g: 1.6, ad: 'Ay' }, mars: { g: 3.7, ad: 'Mars' } };

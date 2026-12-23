@@ -1,5 +1,5 @@
 /* Üç boyutlu sahne motoru ve ortak nesneler */
-import { $, ICON, store } from './ortak.js?v=23a231e6';
+import { $, ICON, store } from './ortak.js?v=3c590b24';
 import * as THREE from './lib/three.module.min.js';
 
 /* ===== Yardımcılar ===== */
@@ -279,8 +279,8 @@ function palmGeo(seed) {
   for (let i = 0; i < 3; i++) b.add(G.ico(0.2, 1), '#7a4a20', { x: px + Math.cos(i * 2.1) * 0.25, y: py - 0.2, z: Math.sin(i * 2.1) * 0.25 });
   return b.geo();
 }
-function houseGeo(wall = '#fff4e0', roof = '#f0584a') {
-  const b = new Build(); b.add(G.box(2.4, 1.7, 2), wall, { y: 0.85, to: '#ffffff' }); b.add(G.cone(2.05, 1.35, 4), roof, { y: 2.35, ry: Math.PI / 4, sz: 0.92, to: '#ff8a6b' });
+function houseGeo(wall = '#fff4e0', roof = '#f0584a', tepe = '#ff8a6b') {
+  const b = new Build(); b.add(G.box(2.4, 1.7, 2), wall, { y: 0.85, to: '#ffffff' }); b.add(G.cone(2.05, 1.35, 4), roof, { y: 2.35, ry: Math.PI / 4, sz: 0.92, to: tepe });
   b.add(G.box(0.5, 0.9, 0.1), '#8a5a2b', { y: 0.45, z: 1.02 }); for (const x of [-0.72, 0.72]) b.add(G.box(0.42, 0.42, 0.1), '#5cc3ee', { x, y: 1.05, z: 1.02 }); b.add(G.box(0.3, 0.8, 0.3), '#c9b8a6', { x: 0.7, y: 2.6, z: -0.3 }); return b.geo();
 }
 function lighthouseGeo() {
@@ -954,7 +954,7 @@ const App = {
       + `<p class="soru">${s.ask || d.ask || ''}</p><div class="ayar">` + C.map(c => c.type === 'pick' ? pick(c.id, c.label, c.options, c.val, c.iki)
         : c.type === 'switch' ? `<label class="anahtar"><input type="checkbox" id="k-${c.id}" ${c.val ? 'checked' : ''}><i></i><span>${c.label}</span></label>`
           : c.type === 'button' ? `<button type="button" class="yan" id="b-${c.act}">${c.label}</button>`
-            : `<div class="satir"><label for="k-${c.id}">${c.label}</label><output id="o-${c.id}" for="k-${c.id}"></output><input type="range" id="k-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}">${c.chips ? `<div class="cip">${c.chips.map(v => `<button type="button" data-for="${c.id}" data-val="${v}">${c.fmt(v)}</button>`).join('')}</div>` : ''}</div>`).join('') + '</div>'
+            : `<div class="satir"><label for="k-${c.id}">${c.label}</label><output id="o-${c.id}" for="k-${c.id}"></output>${c.ince ? `<div class="adim"><button type="button" data-adim="-1" data-for="${c.id}" aria-label="Azalt">−</button>` : ''}<input type="range" id="k-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}">${c.ince ? `<button type="button" data-adim="1" data-for="${c.id}" aria-label="Artır">+</button></div>` : ''}${c.chips ? `<div class="cip">${c.chips.map(v => `<button type="button" data-for="${c.id}" data-val="${v}">${c.fmt(v)}</button>`).join('')}</div>` : ''}</div>`).join('') + '</div>'
       + (s.rules ? `<div class="kurallar">${s.rules}</div>` : '')
       + (graphs?.length ? `<div class="grafik">${graphs.length > 1 ? `<div class="sec kucuk" role="group" aria-label="Grafik" data-pick="#graph">${graphs.map(g => `<button type="button" data-val="${g[0]}" aria-pressed="${g[0] === this.gid}">${g[1]}</button>`).join('')}</div>` : `<h2 class="gb">${graphs[0][1]} grafiği</h2>`}<canvas id="g" role="img" aria-label="Grafik"></canvas></div>` : '')
       + `<div class="gorevler"><h2>Görevler</h2><ol>${(s.tasks || d.tasks || []).map((t, i) => `<li data-i="${i}">${ICON.star}<span>${t}</span></li>`).join('')}</ol></div>` + (d.next ? `<a class="sonraki" href="#${d.next.id}"><span><small>Sıradaki sahne</small>${d.next.ad}</span>${ICON.back}</a>` : `<a class="sonraki" href="#${d.unite?.id || ''}"><span>Ünitenin bütün sahneleri</span>${ICON.back}</a>`);
@@ -965,7 +965,7 @@ const App = {
     P.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const g = b.closest('[data-pick]');
       if (g) { const k = g.dataset.pick, v = b.dataset.val; for (const x of g.children) x.setAttribute('aria-pressed', x === b); if (k === '#mode') { if (v !== this.mode) { this.mode = v; this.load(); } } else if (k === '#graph') { this.gid = v; } else s.set(k, v); }
-      else if (b.dataset.for) { const i = $('#k-' + b.dataset.for); i.value = b.dataset.val; i.oninput(); }
+      else if (b.dataset.for) { const i = $('#k-' + b.dataset.for); if (b.dataset.adim) i[b.dataset.adim > 0 ? 'stepUp' : 'stepDown'](); else i.value = b.dataset.val; i.oninput(); }
     };
     this.ctl = C; this.marks();
   },
@@ -973,7 +973,7 @@ const App = {
   sync(id, val) { const g = $(`[data-pick="${id}"]`); if (g) for (const b of g.children) b.setAttribute('aria-pressed', b.dataset.val == val); const i = $('#k-' + id); if (i?.type === 'checkbox') i.checked = !!val; else if (i) { i.value = val; this.ctl.find(c => c.id === id)?.show?.(); } this.sim.v[id] = val; },
   refresh() {
     const s = this.sim; if (!s) return; const run = s.state === 'run', m = $('#ana'); m.innerHTML = ICON[s.mainIcon ? s.mainIcon() : run ? 'pause' : 'play'] + `<span>${s.mainLabel()}</span>`; m.hidden = !!s.noMain; $('#hiz').hidden = !!s.noHiz;
-    { const f = $('#hiz').children[2]; f.hidden = !this.def.fast; if (this.def.fast) { f.dataset.s = this.def.fast; f.textContent = this.def.fast + '×'; } } for (const b of $('#hiz').children) b.setAttribute('aria-pressed', +b.dataset.s === this.speed); 
+    $('#hiz').children[0].hidden = this.def.yavas === false; { const f = $('#hiz').children[2]; f.hidden = !this.def.fast; if (this.def.fast) { f.dataset.s = this.def.fast; f.textContent = this.def.fast + '×'; } } for (const b of $('#hiz').children) b.setAttribute('aria-pressed', +b.dataset.s === this.speed); 
   },
   live() {
     const V = this.sim.values(); for (const n of this.nodes) { const x = V[n[1]]; if (x !== undefined && x !== n[2]) { n[0].innerHTML = n[2] = x; } }
