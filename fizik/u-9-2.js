@@ -1,6 +1,6 @@
 /* 9. sınıf 2. ünite: Kuvvet ve Hareket */
-import { Arrow, Build, CAM, COL, Cizgi, G, Kisi, MAT, Prop, RENK, Sim, TAU, THREE, V3, atolye, boatGeo, bobinGeo, cicekGeo, clamp, crateGeo, damp, earthGeo, fbm, glowPoints, gok, hale, houseGeo, insanGeo, island, kural, lighthouseGeo, num, olcu, palmGeo, penguinGeo, pilGeo, rayGeo, rng, scatter, smooth, telGeo, terrain, trenGeo, uzay, vagonGeo, view } from './motor.js?v=d804754f';
-import { $ } from './ortak.js?v=d804754f';
+import { Arrow, Build, CAM, COL, Cizgi, G, Kisi, MAT, Prop, RENK, Sim, TAU, THREE, V3, atolye, boatGeo, bobinGeo, cicekGeo, clamp, crateGeo, damp, earthGeo, fbm, glowPoints, gok, hale, houseGeo, insanGeo, island, kural, lighthouseGeo, num, olcu, palmGeo, penguinGeo, pilGeo, rayGeo, rng, scatter, smooth, telGeo, terrain, trenGeo, uzay, vagonGeo, view } from './motor.js?v=23a231e6';
+import { $ } from './ortak.js?v=23a231e6';
 
 /* ===== Fiziksel nicelikler: kutu ayırma fabrikası ===== */
 const NSIM = {

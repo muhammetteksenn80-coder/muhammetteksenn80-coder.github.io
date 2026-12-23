@@ -1,5 +1,6 @@
 /* 9. sınıf 1. ünite: Fizik Bilimi ve Kariyer Keşfi */
-import { Build, G, MAT, Prop, Sim, TAU, THREE, V3, cicekGeo, damp, fbm, gok, hale, insanGeo, island, olcu, palmGeo, rng, scatter, smooth, telGeo, terrain, view } from './motor.js?v=d804754f';
+import { Build, G, MAT, Prop, Sim, TAU, THREE, V3, cicekGeo, damp, fbm, gok, hale, insanGeo, island, olcu, palmGeo, rng, scatter, smooth, telGeo, terrain, view } from './motor.js?v=23a231e6';
+import { $ } from './ortak.js?v=23a231e6';
 
 /* ===== Fizik kampüsü: alt dallar, bilim insanları, kurumlar ===== */
 const DURAK = {
@@ -13,7 +14,7 @@ const DURAK = {
     ['Nükleer fizik', 'Atom çekirdeğini ve çekirdek tepkimelerini inceler.', 'Nükleer santral, kanser tedavisi, yaş tayini', 'Çekirdeğin parçalanmasını hangi dal inceler?'],
     ['Yüksek enerji ve plazma fiziği', 'Temel parçacıkları ve maddenin plazma hâlini inceler.', 'Parçacık hızlandırıcılar, füzyon araştırmaları', 'Parçacıkları ışık hızına yakın hızlarda çarpıştırmak hangi dalın konusu?']],
   insan: [
-    ['İbnü’l-Heysem', '965–1040. Görmenin, cisimlerden göze gelen ışıkla gerçekleştiğini deneylerle gösterdi.', 'Optik', 'Karanlık odada deneyler yapıp ışığı inceleyen bilim insanı kim?'],
+    ['İbnü’l-Heysem', '965–1040. Karanlık odada yaptığı deneylerle, görmenin cisimlerden göze gelen ışıkla gerçekleştiğini gösterdi.', 'Optik', 'Karanlık odada deneyler yapıp ışığı inceleyen bilim insanı kim?'],
     ['Isaac Newton', '1643–1727. Hareket yasalarını ve evrensel kütle çekim yasasını ortaya koydu.', 'Mekanik, optik', 'Hareket yasalarını kim ortaya koydu?'],
     ['Marie Curie', '1867–1934. Radyoaktiflik üzerine çalıştı, polonyum ve radyumu keşfetti. İki Nobel Ödülü aldı.', 'Nükleer fizik', 'Radyumu keşfeden ve iki Nobel Ödülü alan bilim insanı kim?'],
     ['Albert Einstein', '1879–1955. Görelilik kuramlarını geliştirdi, fotoelektrik olayı açıkladı.', 'Kuramsal fizik', 'Görelilik kuramını kim geliştirdi?'],
@@ -27,7 +28,7 @@ const DURAK = {
     ['TÜBİTAK', 'Türkiye Bilimsel ve Teknolojik Araştırma Kurumu. Araştırma projelerini destekler, enstitülerinde araştırma yapar.', 'Türkiye', 'Türkiye’de bilimsel projeleri destekleyen kurum hangisi?'],
     ['CERN', 'Avrupa Nükleer Araştırma Merkezi. Dünyanın en büyük parçacık hızlandırıcısı burada çalışır.', 'İsviçre ve Fransa sınırı', 'Dünyanın en büyük parçacık hızlandırıcısı nerede?'],
     ['ESA', 'Avrupa Uzay Ajansı. Avrupa ülkelerinin ortak uydularını ve uzay araçlarını geliştirir.', 'Avrupa', 'Avrupa ülkelerinin ortak uzay kuruluşu hangisi?'],
-    ['NASA', 'ABD Ulusal Havacılık ve Uzay Dairesi. Uzayı keşfeder, havacılık araştırmaları yapar.', 'ABD', 'Ay’a ilk insanı gönderen kurum hangisi?']]
+    ['NASA', 'ABD Ulusal Havacılık ve Uzay Dairesi. 1969’da Ay’a ilk insanı gönderdi. Uzayı keşfeder, havacılık araştırmaları yapar.', 'ABD', 'Ay’a ilk insanı gönderen kurum hangisi?']]
 };
 /* Durakların üzerindeki simgeler */
 const SIMGE = {
@@ -55,23 +56,42 @@ const SIMGE = {
 };
 const SIM_AD = { dal: ['disli', 'nal', 'termo', 'prizma', 'kristal', 'atom', 'cekirdek', 'halka'], insan: ['kutu', 'elma', 'tup', 'uzayzaman', 'simetri', 'gunes'], kurum: ['radar', 'sondaj', 'santral', 'uydu', 'buyutec', 'halka', 'roket', 'teleskop'] };
 class Kampus extends Sim {
-  get L() { return DURAK[this.mode]; } get ask() { return { dal: 'Fiziğin alt dalları neyi inceler? Durakları gez, sonra soruları yanıtla.', insan: 'Bu anıtlar hangi bilim insanlarını anlatıyor? Gez ve soruları yanıtla.', kurum: 'Fizikçiler nerelerde çalışır? Kurumları gez ve soruları yanıtla.' }[this.mode]; }
-  get tasks() { return [{ dal: 'Alt dallarla ilgili 4 soruyu doğru yanıtla.', insan: 'Bilim insanlarıyla ilgili 4 soruyu doğru yanıtla.', kurum: 'Kurumlarla ilgili 4 soruyu doğru yanıtla.' }[this.mode]]; }
-  controls() { return [{ id: 'd', label: 'Durak', min: 1, max: this.L.length, step: 1, val: 1, fmt: v => this.L[v - 1][0] }]; }
-  get rules() { return `<div class="kural" style="--c:#1f7cff"><h2 data-v="ad"></h2><p data-v="ne"></p><p class="ince"><span data-v="alt"></span></p></div><div class="kural" data-on="soru" style="--c:#ffc52e"><h2>Soru</h2><p data-v="s"></p></div>` + olcu(['Doğru yanıt', 'n']); }
-  mainLabel() { return this.sr == null ? (this.dg ? 'Yeni soru' : 'Soru sor') : 'Yanıtım bu durak'; } mainIcon() { return this.sr == null ? 'play' : 'star'; }
-  main() { if (this.sr == null) { const n = this.L.length; let k; do k = Math.floor(Math.random() * n); while (k === this.son); this.sr = this.son = k; } else if (this.v.d - 1 === this.sr) { this.dg = (this.dg || 0) + 1; this.sr = null; this.app.say('Doğru!', true); const p = this.P[this.v.d - 1]; this.w.parts.confetti(p.clone().add(V3(0, 5, 0)), 0.7); if (this.dg >= 4) this.done(0); } else this.app.say('Bu durak değil, bir daha dene'); this.app.refresh(); }
+  /* hal: 'gez' durakların bilgisi açık; 'soru' bilgiler kapalı; 'yanit' yalnızca sorulan durağın bilgisi açık */
+  hal = 'gez'; n = 0;
+  get L() { return DURAK[this.mode]; }
+  get ask() { return { dal: 'Fiziğin alt dalları neyi inceler? Önce durakları gez, sonra sorulara geç.', insan: 'Bu anıtlar hangi bilim insanlarını anlatıyor? Önce gez, sonra sorulara geç.', kurum: 'Fizikçiler nerelerde çalışır? Önce kurumları gez, sonra sorulara geç.' }[this.mode]; }
+  get tasks() { return [{ dal: 'Alt dallarla ilgili 4 soruyu arka arkaya doğru yanıtla.', insan: 'Bilim insanlarıyla ilgili 4 soruyu arka arkaya doğru yanıtla.', kurum: 'Kurumlarla ilgili 4 soruyu arka arkaya doğru yanıtla.' }[this.mode]]; }
+  controls() { return [{ id: 'd', label: 'Durak', min: 1, max: this.L.length, step: 1, val: 1, fmt: v => this.L[v - 1][0] }, { type: 'button', act: 'gezi', label: 'Geziye dön, sorular sıfırlansın' }]; }
+  get rules() { return '<div class="kural" id="kart"><h2 data-v="ad"></h2><p data-v="ne"></p><p class="ince" data-v="alt"></p></div>' + olcu(['Arka arkaya doğru', 'n']); }
+  mainLabel() { return { gez: 'Sorulara başla', soru: 'Yanıtım bu durak', yanit: 'Sıradaki soru' }[this.hal]; } mainIcon() { return this.hal === 'soru' ? 'star' : 'play'; }
+  gezi() { this.hal = 'gez'; this.n = 0; this.sr = null; }
+  main() {
+    if (this.hal !== 'soru') {
+      if (this.hal === 'gez') { const q = this.L.map((_, i) => i); for (let i = q.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [q[i], q[k]] = [q[k], q[i]]; } this.sira = q; this.n = 0; }
+      this.sr = this.sira.shift(); this.hal = 'soru';
+    } else {
+      this.ok = this.v.d - 1 === this.sr; this.hal = 'yanit';
+      if (this.ok) { this.n++; this.sira.push(this.sr); this.app.say('Doğru!', true); this.w.parts.confetti(this.P[this.sr].clone().add(V3(0, 5, 0)), 0.7); if (this.n >= 4) this.done(0); }
+      else { this.n = 0; this.sira.splice(3, 0, this.sr); this.app.say('Yanlış. Doğrusu bu durak'); this.app.sync('d', this.sr + 1); }
+    }
+    this.app.refresh();
+  }
   build() {
     const w = this.w; gok(w, 'gunduz', { fog: [150, 780], area: 34, seed: 5 }); w.water({ y: -2.2, deep: '#0b86bd', near: '#2fd0cc', cell: 0.05, isles: [[0, 0, 33, 1.12], [-110, -150, 30, 1], [120, -190, 40, 1]] }); const h = (x, z) => { const d = Math.hypot(x, z * 1.12) / 36, n = fbm(x * 0.09, z * 0.09) - 0.5; return -smooth(0.7, 1.12, d + n * 0.16) * 5; }; w.add(terrain({ w: 100, d: 100, nx: 90, nz: 30, polar: 1.1, h: (x, z) => Math.max(-5, h(x, z)), color: (x, y, z) => { const r = Math.hypot(x, z * 1.35); return y < -1.5 ? '#ecca8d' : y < -0.7 ? '#ffe6ad' : Math.abs(r - 15.5) < 1.5 || r < 5.4 || (Math.abs(x) < 1.1 && z > 0 && z < 25) ? '#ecd9ae' : fbm(x * 0.12, z * 0.12) > 0.5 ? '#8ad659' : '#9fe068'; } })); [[-110, -150, 30, 13, 4], [120, -190, 40, 18, 7]].forEach(a => island(w, ...a, { sink: 2.8, n: 18 }));
     const n = this.L.length; this.P = Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 - (i / n) * TAU + (n === 6 ? 0.3 : Math.PI / n); return V3(Math.cos(a) * 15.5, 0, Math.sin(a) * 11.5); }); const kub = new Build().add(G.cyl(3.2, 3.6, 0.7, 28), '#e8eef7', { y: 0.35, to: '#ffffff' }).add(G.cyl(2, 2.2, 2.4, 24), '#c9d6ea', { y: 1.9 }).add(G.cyl(2.2, 2.2, 0.3, 24), '#ffffff', { y: 3.2 }).add(new THREE.SphereGeometry(2, 28, 14, 0, TAU, 0, Math.PI / 2), '#5f8fe0', { y: 3.3, flat: false, to: '#9cc0ff' }).add(G.box(0.7, 2.1, 0.5), '#22304e', { y: 4.5, z: 1.5, rx: -0.7 }).add(G.cyl(0.3, 0.34, 2.2, 16), '#ffc52e', { y: 5, z: 1.9, rx: 0.75 }).add(G.rbox(0.9, 1.5, 0.3, 0.1), '#8d5a34', { y: 1.4, z: 2.1 }); w.add(kub.mesh(MAT.shiny({ roughness: 0.5 })));
     const plt = new Build(), renk = ['#ff8a4a', '#1f9bd6', '#ff5d6c', '#a45be8', '#2fae74', '#ffb52e', '#e0508a', '#4a5fd0']; this.P.forEach((p, i) => { plt.add(G.cyl(2.7, 3, 0.4, 28), renk[i], { x: p.x, y: 0.2, z: p.z }).add(G.cyl(2.4, 2.4, 0.2, 28), '#ffffff', { x: p.x, y: 0.45, z: p.z }); const a = Math.atan2(p.x, p.z); void a; for (const s of [-1, 1]) plt.add(G.cyl(0.13, 0.15, 4.6, 8), '#ffffff', { x: p.x + s * 2.2, y: 2.6, z: p.z - 1.2 }); plt.add(G.rbox(4.9, 0.4, 0.4, 0.1), renk[i], { x: p.x, y: 5, z: p.z - 1.2 }); }); w.add(plt.mesh(MAT.shiny({ roughness: 0.45 }))); this.S = SIM_AD[this.mode].map((k, i) => { const b = new Build(); SIMGE[k](b); const m = new THREE.Mesh(b.geo(), MAT.shiny({ side: THREE.DoubleSide })); m.castShadow = true; m.position.copy(this.P[i]).setY(0.45); m.rotation.y = 0; w.add(m); return m; });
     const R = rng(9), L = [[], [], []]; for (let k = 0, q = 0; q < 64 && k < 3000; k++) { const x = (R() - 0.5) * 64, z = (R() - 0.5) * 56, r = Math.hypot(x, z * 1.35); if (h(x, z) < -0.4 || r < 8.6 || this.P.some(p => Math.hypot(x - p.x, z - p.z) < 5.4 || (z > p.z - 2 && z < p.z + 17 && Math.abs(x - p.x - (z - p.z) * p.x * 0.012) < 6.4))) continue; L[q % 3].push({ x, z, y: h(x, z) - 0.1, s: 1 + R() * 0.7, ry: R() * 6 }); q++; } scatter(w, Prop.tree(2), L[0]); scatter(w, Prop.tree(5), L[1]); scatter(w, palmGeo(3), L[2]); ['#ff6b8b', '#ffffff', '#ffcf3e'].forEach((c, i) => { const F = []; for (let k = 0; k < 26; k++) { const x = (R() - 0.5) * 40, z = (R() - 0.5) * 34; if (h(x, z) > -0.2 && Math.abs(Math.hypot(x, z * 1.35) - 15.5) > 2) F.push({ x, z, y: 0, s: 1.2 }); } scatter(w, cicekGeo(c), F, MAT.std(), false); }); [['#ff6a3c', 4.4, 3.4], ['#1f9bd6', -5, 4.6], ['#a45be8', 6.6, -4], ['#2fae74', -7, -3.4], ['#ffb52e', 1.6, 8]].forEach(([c, x, z], i) => { const m = new THREE.Mesh(insanGeo({ tisort: c }), MAT.std()); m.position.set(x, 0, z); m.rotation.y = i * 1.3; m.scale.setScalar(0.8); m.castShadow = true; w.add(m); }); this.sc = hale(w, '#fff0b0', 9, 0.5);
   }
-  onReset() { this.sr = null; this.dg = 0; }
+  onReset() { this.gezi(); }
   dokun(q) { let k = -1, b = 6; this.P.forEach((p, i) => { const d = Math.hypot(q.x - p.x, (q.z - p.z) * 0.8); if (d < b) { b = d; k = i; } }); if (k >= 0) { this.app.sync('d', k + 1); this.app.refresh(); } }
   frame(snap) { const g = view.w < 640, p = this.P?.[this.v.d - 1] || V3(); this.w.frame({ x0: p.x - (g ? 7.6 : 9.6), x1: p.x + (g ? 7.6 : 9.6), y0: -1.2, y1: 8.4 }, { az: p.x * 0.012, el: 0.36, snap, k: 3, z: p.z }); }
   view(dt) { const w = this.w; this.frame(); this.S.forEach((m, i) => { const on = this.v.d === i + 1; m.rotation.y += dt * (on ? 0.7 : 0.12); const s = damp(m.scale.x, on ? 1.18 : 0.92, 6, dt); m.scale.setScalar(s); w.tag('n' + i, V3(this.P[i].x, 5.5, this.P[i].z - 1.2), this.L[i][0], { cls: on ? 'hedef' : 'kutle', op: on ? 1 : 0.85 }); }); const p = this.P[this.v.d - 1]; this.sc.position.set(p.x, 2.6, p.z - 0.6); w.shadowAt(p.x * 0.4, 2, p.z * 0.4); }
-  values() { const d = this.L[this.v.d - 1]; return { ad: d[0], ne: d[1], alt: (this.mode === 'dal' ? 'Nerede işe yarar: ' : this.mode === 'insan' ? 'Alanı: ' : 'Nerede: ') + d[2], s: this.sr == null ? 'Düğmeye bas, soru gelsin.' : this.L[this.sr][3], soru: this.sr != null, n: `${Math.min(4, this.dg || 0)} / 4` }; }
+  values() {
+    const h = this.hal, d = this.L[h === 'gez' ? this.v.d - 1 : this.sr], k = $('#kart'), g = $('#b-gezi'), q = $('#panel .soru'), y = h === 'gez' ? this.ask : d[3];
+    if (k) { k.style.setProperty('--c', h === 'gez' ? '#1f7cff' : h === 'soru' ? '#ffc52e' : this.ok ? '#12a150' : '#f0386b'); g.hidden = h === 'gez'; q.classList.toggle('sor', h !== 'gez'); if (q.textContent !== y) q.textContent = y; }
+    const n = `${Math.min(4, this.n)} / 4`; if (h === 'soru') return { ad: 'Bilgiler kapalı', ne: 'Yanıtın olan durağa git, sonra “Yanıtım bu durak” düğmesine bas.', alt: 'Doğru yanıtın bilgisi sen yanıtlayınca açılır.', n };
+    return { ad: h === 'gez' ? d[0] : this.ok ? 'Doğru: ' + d[0] : 'Yanlış. Doğru yanıt: ' + d[0], ne: d[1], alt: { dal: 'Nerede işe yarar: ', insan: 'Alanı: ', kurum: 'Nerede: ' }[this.mode] + d[2], n };
+  }
 }
 
 export const SAHNELER = { 'fizik-kampusu': { Sim: Kampus, modes: [['dal', 'Alt dallar'], ['insan', 'Bilim insanları'], ['kurum', 'Kurumlar']] } };

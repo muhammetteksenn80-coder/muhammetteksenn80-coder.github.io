@@ -1,5 +1,5 @@
 /* 9. sınıf 3. ünite: Akışkanlar */
-import { Arrow, Build, CAM, COL, Cizgi, G, Igneler, Kap, MAT, Prop, RENK, SIVI, Sim, TAU, THREE, V3, atolye, calm, cells, clamp, crateGeo, daglar, damp, fbm, flipperGeo, glowPoints, gok, hale, houseGeo, iglooGeo, insanGeo, karli, kural, lerp, num, okGeo, olcu, penguinGeo, rng, scatter, smooth, sualti, terrain, view } from './motor.js?v=d804754f';
+import { Arrow, Build, CAM, COL, Cizgi, G, Igneler, Kap, MAT, Prop, RENK, SIVI, Sim, TAU, THREE, V3, atolye, calm, cells, clamp, crateGeo, daglar, damp, fbm, flipperGeo, glowPoints, gok, hale, houseGeo, iglooGeo, insanGeo, karli, kural, lerp, num, okGeo, olcu, penguinGeo, rng, scatter, smooth, sualti, terrain, view } from './motor.js?v=23a231e6';
 
 /* ===== Basınç: karda yürüyen penguen ===== */
 class Basinc extends Sim {

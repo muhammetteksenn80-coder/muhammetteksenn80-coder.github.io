@@ -1,5 +1,5 @@
 /* 10. sınıf 1. ünite: Kuvvet ve Hareket */
-import { Arrow, Build, Cizgi, G, MAT, Prop, RENK, Sim, TAU, THREE, Tekrar, V3, basili, boatGeo, carGeo, cayir, damp, gok, hale, island, kural, num, olcu, palmGeo, rayGeo, rng, scatter, sehir, trenGeo, v_, vagonGeo, view } from './motor.js?v=d804754f';
+import { Arrow, Build, Cizgi, G, MAT, Prop, RENK, Sim, TAU, THREE, Tekrar, V3, basili, boatGeo, carGeo, cayir, damp, gok, hale, island, kural, num, olcu, palmGeo, rayGeo, rng, scatter, sehir, trenGeo, v_, vagonGeo, view } from './motor.js?v=23a231e6';
 
 /* ===== Sabit hızlı hareket: iki tren ===== */
 class SabitHiz extends Sim {

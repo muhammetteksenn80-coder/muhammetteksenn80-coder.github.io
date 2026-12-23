@@ -1,5 +1,5 @@
 /* 11. sınıf 3. ünite: Optik */
-import { Alev, Build, CAM, Cizgi, G, Isin, MAT, RAD, RENK, SIVI, Sim, TAU, THREE, V3, atolye, boatGeo, cayir, clamp, damp, gok, hale, hash2, island, karanlik, kes, kir, kural, lighthouseGeo, magara, mumGeo, num, olcu, penguinGeo, rng, sualti, telGeo, v_, view, yansit, yay } from './motor.js?v=d804754f';
+import { Alev, Build, CAM, Cizgi, G, Isin, MAT, RAD, RENK, SIVI, Sim, TAU, THREE, V3, atolye, boatGeo, cayir, clamp, damp, gok, hale, hash2, island, karanlik, kes, kir, kural, lighthouseGeo, magara, mumGeo, num, olcu, penguinGeo, rng, sualti, telGeo, v_, view, yansit, yay } from './motor.js?v=23a231e6';
 
 /* ===== Aydınlanma: tiyatro sahnesi ===== */
 class Aydinlanma extends Sim {

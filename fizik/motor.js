@@ -1,5 +1,5 @@
 /* Üç boyutlu sahne motoru ve ortak nesneler */
-import { $, ICON, store } from './ortak.js?v=d804754f';
+import { $, ICON, store } from './ortak.js?v=23a231e6';
 import * as THREE from './lib/three.module.min.js';
 
 /* ===== Yardımcılar ===== */
