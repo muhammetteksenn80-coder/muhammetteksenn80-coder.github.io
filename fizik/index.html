@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Fizik simülasyonları</title>
-<meta name="description" content="9, 10 ve 11. sınıf fizik konuları için oyun gibi 57 üç boyutlu simülasyon: kuvvet ve hareket, akışkanlar, enerji, elektrik, dalgalar, manyetizma ve optik. Ücretsiz, tarayıcıda açılır.">
+<meta name="description" content="9, 10 ve 11. sınıf fizik konuları için oyun gibi 60 üç boyutlu simülasyon: kuvvet ve hareket, akışkanlar, enerji, elektrik, dalgalar, manyetizma ve optik. Ücretsiz, tarayıcıda açılır.">
 <link rel="canonical" href="https://muhammetteksenn80-coder.github.io/fizik/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://muhammetteksenn80-coder.github.io/fizik/">
 <meta property="og:title" content="Fizik simülasyonları">
-<meta property="og:description" content="9, 10 ve 11. sınıf fizik konuları için oyun gibi 57 üç boyutlu simülasyon: kuvvet ve hareket, akışkanlar, enerji, elektrik, dalgalar, manyetizma ve optik. Ücretsiz, tarayıcıda açılır.">
+<meta property="og:description" content="9, 10 ve 11. sınıf fizik konuları için oyun gibi 60 üç boyutlu simülasyon: kuvvet ve hareket, akışkanlar, enerji, elektrik, dalgalar, manyetizma ve optik. Ücretsiz, tarayıcıda açılır.">
 <meta property="og:image" content="https://muhammetteksenn80-coder.github.io/fizik/gorsel/paylasim.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -71,7 +71,7 @@ svg{width:1.25em;height:1.25em;fill:currentColor;flex:none}
 .sec button{flex:1 1 auto;min-width:min-content;min-height:44px;padding:6px 9px;border-radius:11px;font-size:16px}
 .sec.kucuk{display:inline-flex;padding:3px}.sec.kucuk button{flex:1 1 auto;min-height:44px;font-size:16px;padding:4px 14px}
 .soru{margin:0;font:700 18px/1.35 var(--disp);max-width:52ch}
-.ayar{display:grid;gap:16px}
+.ayar{display:grid;gap:16px}.ayar:empty{display:none}
 .satir{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
 .satir label,.satir .ad{font-weight:700}
 .satir output{font:800 18px/1 var(--disp);font-variant-numeric:tabular-nums}
@@ -112,7 +112,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .asama li{display:grid;padding:10px 14px 11px;border-radius:14px;background:#fff;opacity:.6;transition:opacity .15s;font-size:15px;line-height:1.4}
 .asama b{font:800 17px/1.25 var(--disp)}
 .asama .etkin{opacity:1;background:var(--ink);color:#fff}
-.sec.iki{display:grid;grid-template-columns:1fr 1fr}.cubuk{position:relative;height:20px;border-radius:10px;background:#dfe9f6;overflow:hidden;margin:4px 0 8px}.cubuk i{position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--c);border-radius:10px}
+.sec.iki{display:grid;grid-template-columns:1fr 1fr}[data-pick=tah]{gap:8px;padding:0 0 3px;background:none}[data-pick=tah] button{min-height:50px;background:#fff;box-shadow:0 3px 0 #b7cae6}[data-pick=tah] [aria-pressed=true]{background:var(--ink);box-shadow:0 3px 0 #0a1a38}.cubuk{position:relative;height:20px;border-radius:10px;background:#dfe9f6;overflow:hidden;margin:4px 0 8px}.cubuk i{position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--c);border-radius:10px}
 .not{margin:0;color:var(--ink2);font-size:15px}.not:empty{display:none}
 .olcu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0}
 .olcu div{background:#fff;border-radius:14px;padding:9px 14px}
@@ -209,9 +209,9 @@ footer p{max-width:1240px;margin:0 auto 6px}
 <div class="yazi"><h1 data-t="Fizik simülasyonları">Fizik simülasyonları</h1><p>9, 10 ve 11. sınıf fizik konularını oyun gibi sahnelerde kendin dene.</p><nav class="secim" aria-label="Sınıfını seç"><a class="basla" href="#sinif-9">9. sınıf</a><a class="basla" href="#sinif-10">10. sınıf</a><a class="basla" href="#sinif-11">11. sınıf</a></nav></div>
 </section>
 <div class="siniflar"><svg class="dalga" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V46c120-34 240-34 360 0s240 34 360 0 240-34 360 0 240 34 360 0v44z"/></svg>
-<section class="sinif s9" id="sinif-9"><h2>9. sınıf</h2><ol><li><a href="#9-1"><img src="gorsel/fizik-kampusu.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">1</b><h3>Fizik Bilimi ve Kariyer Keşfi</h3><p>Tek sahne</p><span class="durum" data-u="9-1"></span></a></li><li><a href="#9-2"><img src="gorsel/vektor.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">2</b><h3>Kuvvet ve Hareket</h3><p>6 sahne</p><span class="durum" data-u="9-2"></span></a></li><li><a href="#9-3"><img src="gorsel/sivi-basinci.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">3</b><h3>Akışkanlar</h3><p>5 sahne</p><span class="durum" data-u="9-3"></span></a></li><li><a href="#9-4"><img src="gorsel/isi-aktarimi.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">4</b><h3>Enerji</h3><p>5 sahne</p><span class="durum" data-u="9-4"></span></a></li></ol></section>
+<section class="sinif s9" id="sinif-9"><h2>9. sınıf</h2><ol><li><a href="#9-1"><img src="gorsel/fizik-kampusu.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">1</b><h3>Fizik Bilimi ve Kariyer Keşfi</h3><p>Tek sahne</p><span class="durum" data-u="9-1"></span></a></li><li><a href="#9-2"><img src="gorsel/vektor.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">2</b><h3>Kuvvet ve Hareket</h3><p>7 sahne</p><span class="durum" data-u="9-2"></span></a></li><li><a href="#9-3"><img src="gorsel/sivi-basinci.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">3</b><h3>Akışkanlar</h3><p>5 sahne</p><span class="durum" data-u="9-3"></span></a></li><li><a href="#9-4"><img src="gorsel/isi-aktarimi.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">4</b><h3>Enerji</h3><p>5 sahne</p><span class="durum" data-u="9-4"></span></a></li></ol></section>
 <section class="sinif s10" id="sinif-10"><h2>10. sınıf</h2><ol><li><a href="#10-1"><img src="gorsel/sabit-hiz.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">1</b><h3>Kuvvet ve Hareket</h3><p>3 sahne</p><span class="durum" data-u="10-1"></span></a></li><li><a href="#10-2"><img src="gorsel/mekanik-enerji.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">2</b><h3>Enerji</h3><p>5 sahne</p><span class="durum" data-u="10-2"></span></a></li><li><a href="#10-3"><img src="gorsel/direnc.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">3</b><h3>Elektrik</h3><p>4 sahne</p><span class="durum" data-u="10-3"></span></a></li><li><a href="#10-4"><img src="gorsel/su-dalgasi.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">4</b><h3>Dalgalar</h3><p>5 sahne</p><span class="durum" data-u="10-4"></span></a></li></ol></section>
-<section class="sinif s11" id="sinif-11"><h2>11. sınıf</h2><ol><li><a href="#11-1"><img src="gorsel/iki-boyut.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">1</b><h3>Kuvvet ve Hareket</h3><p>6 sahne</p><span class="durum" data-u="11-1"></span></a></li><li><a href="#11-2"><img src="gorsel/faraday.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">2</b><h3>Elektrik ve Manyetizma</h3><p>9 sahne</p><span class="durum" data-u="11-2"></span></a></li><li><a href="#11-3"><img src="gorsel/prizma.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">3</b><h3>Optik</h3><p>8 sahne</p><span class="durum" data-u="11-3"></span></a></li></ol></section>
+<section class="sinif s11" id="sinif-11"><h2>11. sınıf</h2><ol><li><a href="#11-1"><img src="gorsel/iki-boyut.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">1</b><h3>Kuvvet ve Hareket</h3><p>8 sahne</p><span class="durum" data-u="11-1"></span></a></li><li><a href="#11-2"><img src="gorsel/faraday.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">2</b><h3>Elektrik ve Manyetizma</h3><p>9 sahne</p><span class="durum" data-u="11-2"></span></a></li><li><a href="#11-3"><img src="gorsel/prizma.jpg" alt="" width="960" height="660" loading="lazy"><b class="no" aria-hidden="true">3</b><h3>Optik</h3><p>8 sahne</p><span class="durum" data-u="11-3"></span></a></li></ol></section>
 </div>
 <footer><p>Ünite adları ve konu sınırları, Türkiye Yüzyılı Maarif Modeli Fizik Dersi Öğretim Programı’ndan alındı. Bu site resmî bir MEB sitesi değildir.</p><p>Site üyelik istemez, bilgi toplamaz. Tamamladığın görevler yalnızca kullandığın cihazda tutulur. 12. sınıf sahneleri henüz hazır değil.</p></footer>
 </main>
@@ -223,6 +223,6 @@ footer p{max-width:1240px;margin:0 auto 6px}
 <div id="eylem"><button type="button" id="ana"></button><div id="ek"></div><button type="button" id="sifirla" aria-label="Sıfırla" title="Sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.800c0-.6-.7-1-1.200-.6L6.300 5a.8.8 0 0 0 0 1.200l4.500 3.800c.5.4 1.200.1 1.200-.6V7.600a5.400 5.400 0 1 1-5.400 5.400 1.300 1.300 0 0 0-2.600 0 8 8 0 1 0 8-8z"/></svg></button><div id="hiz" role="group" aria-label="Zamanın hızı"><button type="button" data-s="0.25">¼×</button><button type="button" data-s="1">1×</button><button type="button" data-s="4">4×</button></div></div>
 <aside id="panel" aria-label="Ayarlar ve ölçümler"></aside>
 </section>
-<script type="module" src="./s/4ff7e52d/ana.js"></script>
+<script type="module" src="./s/c82b93e1/ana.js"></script>
 </body>
 </html>
